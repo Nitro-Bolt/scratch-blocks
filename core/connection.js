@@ -704,6 +704,13 @@ Blockly.Connection.prototype.respawnShadow_ = function () {
   const shadow = this.getShadowDom();
   if (parentBlock.workspace && shadow && Blockly.Events.recordUndo) {
     const blockShadow = Blockly.Xml.domToBlock(shadow, parentBlock.workspace);
+    const shadowConnection =
+      blockShadow.outputConnection || blockShadow.previousConnection;
+    if (shadowConnection && !this.checkType_(shadowConnection)) {
+      this.setShadowDom(null);
+      blockShadow.dispose(false);
+      return;
+    }
     if (blockShadow.outputConnection) {
       this.connect(blockShadow.outputConnection);
     } else if (blockShadow.previousConnection) {

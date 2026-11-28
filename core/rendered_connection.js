@@ -369,6 +369,7 @@ Blockly.RenderedConnection.prototype.respawnShadow_ = function () {
   if (parentBlock.workspace && shadow && Blockly.Events.recordUndo) {
     Blockly.RenderedConnection.superClass_.respawnShadow_.call(this);
     const blockShadow = this.targetBlock();
+    if (!blockShadow && !this.getShadowDom()) return;
     if (!blockShadow) {
       throw "Couldn't respawn the shadow block that should exist here.";
     }
