@@ -22,16 +22,13 @@
  * @fileoverview English strings.
  * @author ascii@media.mit.edu (Andrew Sliwinski)
  *
- * After modifying this file, run `npm run translate` from the root directory
- * to regenerate `./msg/json/en.json`.
+ * After modifying this file, run `pnpm run translate` from the repository root
+ * to regenerate `msg/json/en.json`.
  * IMPORTANT:
- * All message strings must use single quotes for the scripts to work properly
+ * All message strings must use single quotes for the generator to work.
  */
-'use strict';
-
-goog.provide('Blockly.Msg.en');
-
-goog.require('Blockly.Msg');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/msg.js';
 
 // Control blocks
 Blockly.Msg.CONTROL_FOREVER = 'forever';

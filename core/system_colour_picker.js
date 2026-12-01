@@ -1,0 +1,68 @@
+"use strict";
+
+import Blockly from "./blockly_namespace.js";
+
+Blockly.SystemColourPicker = {};
+
+/**
+ * Global brightness threshold used to decide whether a bright block
+ * colour should use dark label text instead of white.
+ * @type {number}
+ */
+Blockly.LABEL_CONTRAST_THRESHOLD = 190;
+
+/**
+ * Place a native colour input over an SVG paintbrush icon.
+ * @param {!Element} anchor Paintbrush icon.
+ * @param {!Function} getColour Returns the current colour.
+ * @param {!Function} callback Called with the selected colour.
+ * @return {!Element} The SVG foreignObject containing the native input.
+ */
+Blockly.SystemColourPicker.attach = function (anchor, getColour, callback) {
+  const control = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "foreignObject"
+  );
+  control.setAttribute("width", anchor.getAttribute("width"));
+  control.setAttribute("height", anchor.getAttribute("height"));
+  control.setAttribute("x", anchor.getAttribute("x") || 0);
+  control.setAttribute("y", anchor.getAttribute("y"));
+  anchor.parentNode.appendChild(control);
+  const input = document.createElementNS(
+    "http://www.w3.org/1999/xhtml",
+    "input"
+  );
+  input.type = "color";
+  input.classList.add("blocklySystemColourInput");
+  control.appendChild(input);
+  input.addEventListener("mousedown", (e) => {
+    input.value = getColour() || "#fef49c";
+    e.stopPropagation();
+  });
+  input.addEventListener("input", () => {
+    callback(input.value);
+  });
+  input.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+  return control;
+};
+
+/**
+ * Check whether a hex colour needs light foreground text.
+ * @param {?string} colour Background colour in #rrggbb format.
+ * @param {?number} limit Brightness limit.
+ * @return {boolean} Whether white text should be used.
+ */
+Blockly.SystemColourPicker.isDark = function (colour, limit = 128) {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(
+    colour || ""
+  );
+  if (!match) return false;
+  const brightness =
+    (299 * parseInt(match[1], 16) +
+      587 * parseInt(match[2], 16) +
+      114 * parseInt(match[3], 16)) /
+    1000;
+  return brightness < limit;
+};
