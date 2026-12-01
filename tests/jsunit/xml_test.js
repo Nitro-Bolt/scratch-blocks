@@ -19,12 +19,9 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-goog.require("goog.testing.MockControl");
-
-var mockControl_;
-var workspace;
-var XML_TEXT = [
+let mockControl_;
+let workspace;
+const XML_TEXT = [
   '<xml xmlns="http://www.w3.org/1999/xhtml">',
   '  <block type="controls_repeat_ext" inline="true" x="21" y="23">',
   '    <value name="TIMES">',
@@ -55,7 +52,7 @@ var XML_TEXT = [
 
 function xmlTest_setUp() {
   workspace = new Blockly.Workspace();
-  mockControl_ = new goog.testing.MockControl();
+  mockControl_ = new MockControl();
 }
 
 function xmlTest_setUpWithMockBlocks() {
@@ -91,7 +88,7 @@ function xmlTest_setUpWithMockBlocks() {
 }
 
 function xmlTest_tearDown() {
-  mockControl_.$tearDown();
+  mockControl_.restoreAll();
   workspace.dispose();
 }
 
@@ -107,10 +104,10 @@ function xmlTest_tearDownWithMockBlocks() {
  * @param {!string} text The expected text of the variable.
  */
 function xmlTest_checkNonVariableField(fieldDom, name, text) {
-  assertEquals(text, fieldDom.textContent);
-  assertEquals(name, fieldDom.getAttribute("name"));
-  assertNull(fieldDom.getAttribute("id"));
-  assertNull(fieldDom.getAttribute("variabletype"));
+  assert.strictEqual(fieldDom.textContent, text);
+  assert.strictEqual(fieldDom.getAttribute("name"), name);
+  assert.isNull(fieldDom.getAttribute("id"));
+  assert.isNull(fieldDom.getAttribute("variabletype"));
 }
 
 /**
@@ -122,10 +119,10 @@ function xmlTest_checkNonVariableField(fieldDom, name, text) {
  * @param {!string} text The expected text of the variable.
  */
 function xmlTest_checkVariableFieldDomValues(fieldDom, name, type, id, text) {
-  assertEquals(name, fieldDom.getAttribute("name"));
-  assertEquals(type, fieldDom.getAttribute("variabletype"));
-  assertEquals(id, fieldDom.getAttribute("id"));
-  assertEquals(text, fieldDom.textContent);
+  assert.strictEqual(fieldDom.getAttribute("name"), name);
+  assert.strictEqual(fieldDom.getAttribute("variabletype"), type);
+  assert.strictEqual(fieldDom.getAttribute("id"), id);
+  assert.strictEqual(fieldDom.textContent, text);
 }
 
 /**
@@ -136,28 +133,28 @@ function xmlTest_checkVariableFieldDomValues(fieldDom, name, type, id, text) {
  * @param {!string} text The expected text of the variable.
  */
 function xmlTest_checkVariableDomValues(variableDom, type, id, text) {
-  assertEquals(type, variableDom.getAttribute("type"));
-  assertEquals(id, variableDom.getAttribute("id"));
-  assertEquals(text, variableDom.textContent);
+  assert.strictEqual(variableDom.getAttribute("type"), type);
+  assert.strictEqual(variableDom.getAttribute("id"), id);
+  assert.strictEqual(variableDom.textContent, text);
 }
 
-function test_textToDom() {
+test("textToDom", () => {
   const dom = Blockly.Xml.textToDom(XML_TEXT);
-  assertEquals("XML tag", "xml", dom.nodeName);
-  assertEquals("Block tags", 6, dom.getElementsByTagName("block").length);
-}
+  assert.strictEqual(dom.nodeName, "xml", "XML tag");
+  assert.strictEqual(dom.getElementsByTagName("block").length, 6, "Block tags");
+});
 
-function test_domToText() {
+test("domToText", () => {
   const dom = Blockly.Xml.textToDom(XML_TEXT);
   const text = Blockly.Xml.domToText(dom);
-  assertEquals(
-    "Round trip",
+  assert.strictEqual(
+    text.replace(/\s+/g, ""),
     XML_TEXT.replace(/\s+/g, ""),
-    text.replace(/\s+/g, "")
+    "Round trip"
   );
-}
+});
 
-function test_domToWorkspace_BackwardCompatibility() {
+test("domToWorkspace_BackwardCompatibility", () => {
   // Expect that workspace still loads without serialized variables.
   xmlTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, "genUid", null, ["1", "1"]);
@@ -170,14 +167,14 @@ function test_domToWorkspace_BackwardCompatibility() {
         "</xml>"
     );
     Blockly.Xml.domToWorkspace(dom, workspace);
-    assertEquals("Block count", 1, workspace.getAllBlocks().length);
+    assert.strictEqual(workspace.getAllBlocks().length, 1, "Block count");
     checkVariableValues(workspace, "name1", "", "1");
   } finally {
     xmlTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_domToWorkspace_VariablesAtTop() {
+test("domToWorkspace_VariablesAtTop", () => {
   // Expect that unused variables are preserved.
   xmlTest_setUpWithMockBlocks();
   try {
@@ -194,16 +191,16 @@ function test_domToWorkspace_VariablesAtTop() {
         "</xml>"
     );
     Blockly.Xml.domToWorkspace(dom, workspace);
-    assertEquals("Block count", 1, workspace.getAllBlocks().length);
+    assert.strictEqual(workspace.getAllBlocks().length, 1, "Block count");
     checkVariableValues(workspace, "name1", "type1", "id1");
     checkVariableValues(workspace, "name2", "type2", "id2");
     checkVariableValues(workspace, "name3", "", "id3");
   } finally {
     xmlTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_domToWorkspace_VariablesAtTop_DuplicateVariablesTag() {
+test("domToWorkspace_VariablesAtTop_DuplicateVariablesTag", () => {
   // Expect thrown Error because of duplicate 'variables' tag
   xmlTest_setUpWithMockBlocks();
   try {
@@ -216,15 +213,15 @@ function test_domToWorkspace_VariablesAtTop_DuplicateVariablesTag() {
         "</xml>"
     );
     Blockly.Xml.domToWorkspace(dom, workspace);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   } finally {
     xmlTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_domToWorkspace_VariablesAtTop_MissingType() {
+test("domToWorkspace_VariablesAtTop_MissingType", () => {
   // Expect thrown error when a variable tag is missing the type attribute.
   workspace = new Blockly.Workspace();
   try {
@@ -239,15 +236,15 @@ function test_domToWorkspace_VariablesAtTop_MissingType() {
         "</xml>"
     );
     Blockly.Xml.domToWorkspace(dom, workspace);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   } finally {
     workspace.dispose();
   }
-}
+});
 
-function test_domToWorkspace_VariablesAtTop_MismatchBlockType() {
+test("domToWorkspace_VariablesAtTop_MismatchBlockType", () => {
   // Expect thrown error when the serialized type of a variable does not match
   // the type of a variable field that references it.
   xmlTest_setUpWithMockBlocks();
@@ -263,29 +260,29 @@ function test_domToWorkspace_VariablesAtTop_MismatchBlockType() {
         "</xml>"
     );
     Blockly.Xml.domToWorkspace(dom, workspace);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   } finally {
     xmlTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_domToPrettyText() {
+test("domToPrettyText", () => {
   const dom = Blockly.Xml.textToDom(XML_TEXT);
   const text = Blockly.Xml.domToPrettyText(dom);
-  assertEquals(
-    "Round trip",
+  assert.strictEqual(
+    text.replace(/\s+/g, ""),
     XML_TEXT.replace(/\s+/g, ""),
-    text.replace(/\s+/g, "")
+    "Round trip"
   );
-}
+});
 
 /**
  * Tests the that appendDomToWorkspace works in a headless mode.
  * Also see test_appendDomToWorkspace() in workspace_svg_test.js.
  */
-function test_appendDomToWorkspace() {
+test("appendDomToWorkspace", () => {
   Blockly.Blocks.test_block = {
     init: function () {
       this.jsonInit({
@@ -304,17 +301,17 @@ function test_appendDomToWorkspace() {
     );
     workspace = new Blockly.Workspace();
     Blockly.Xml.appendDomToWorkspace(dom, workspace);
-    assertEquals("Block count", 1, workspace.getAllBlocks().length);
+    assert.strictEqual(workspace.getAllBlocks().length, 1, "Block count");
     const newBlockIds = Blockly.Xml.appendDomToWorkspace(dom, workspace);
-    assertEquals("Block count", 2, workspace.getAllBlocks().length);
-    assertEquals("Number of new block ids", 1, newBlockIds.length);
+    assert.strictEqual(workspace.getAllBlocks().length, 2, "Block count");
+    assert.strictEqual(newBlockIds.length, 1, "Number of new block ids");
   } finally {
     delete Blockly.Blocks.test_block;
     workspace.dispose();
   }
-}
+});
 
-function test_blockToDom_fieldToDom_trivial() {
+test("blockToDom_fieldToDom_trivial", () => {
   xmlTest_setUpWithMockBlocks();
   // TODO (#1199): make a similar test where the variable is given a non-empty
   // type.f
@@ -330,9 +327,9 @@ function test_blockToDom_fieldToDom_trivial() {
     "name1"
   );
   xmlTest_tearDownWithMockBlocks();
-}
+});
 
-function test_blockToDom_fieldToDom_defaultCase() {
+test("blockToDom_fieldToDom_defaultCase", () => {
   xmlTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, "genUid", null, ["1", "1"]);
   try {
@@ -355,9 +352,9 @@ function test_blockToDom_fieldToDom_defaultCase() {
   } finally {
     xmlTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_blockToDom_fieldToDom_notAFieldVariable() {
+test("blockToDom_fieldToDom_notAFieldVariable", () => {
   Blockly.defineBlocksWithJsonArray([
     {
       type: "field_angle_test_block",
@@ -377,23 +374,23 @@ function test_blockToDom_fieldToDom_notAFieldVariable() {
   xmlTest_checkNonVariableField(resultFieldDom, "VAR", "90");
   delete Blockly.Blocks.field_angle_block;
   xmlTest_tearDownWithMockBlocks();
-}
+});
 
-function test_variablesToDom_oneVariable() {
+test("variablesToDom_oneVariable", () => {
   xmlTest_setUp();
   setUpMockMethod(mockControl_, Blockly.utils, "genUid", null, ["1"]);
 
   workspace.createVariable("name1");
   const resultDom = Blockly.Xml.variablesToDom(workspace.getAllVariables());
-  assertEquals(1, resultDom.children.length);
+  assert.strictEqual(resultDom.children.length, 1);
   const resultVariableDom = resultDom.children[0];
-  assertEquals("name1", resultVariableDom.textContent);
-  assertEquals("", resultVariableDom.getAttribute("type"));
-  assertEquals("1", resultVariableDom.getAttribute("id"));
+  assert.strictEqual(resultVariableDom.textContent, "name1");
+  assert.strictEqual(resultVariableDom.getAttribute("type"), "");
+  assert.strictEqual(resultVariableDom.getAttribute("id"), "1");
   xmlTest_tearDown();
-}
+});
 
-function test_variablesToDom_twoVariables_oneBlock() {
+test("variablesToDom_twoVariables_oneBlock", () => {
   xmlTest_setUpWithMockBlocks();
 
   workspace.createVariable("name1", "", "id1");
@@ -406,7 +403,7 @@ function test_variablesToDom_twoVariables_oneBlock() {
   Blockly.Events.enable();
 
   const resultDom = Blockly.Xml.variablesToDom(workspace.getAllVariables());
-  assertEquals(2, resultDom.children.length);
+  assert.strictEqual(resultDom.children.length, 2);
   xmlTest_checkVariableDomValues(resultDom.children[0], "", "id1", "name1");
   xmlTest_checkVariableDomValues(
     resultDom.children[1],
@@ -415,42 +412,42 @@ function test_variablesToDom_twoVariables_oneBlock() {
     "name2"
   );
   xmlTest_tearDownWithMockBlocks();
-}
+});
 
-function test_variablesToDom_noVariables() {
+test("variablesToDom_noVariables", () => {
   xmlTest_setUp();
   workspace.createVariable("name1");
   const resultDom = Blockly.Xml.variablesToDom(workspace.getAllVariables());
-  assertEquals(1, resultDom.children.length);
+  assert.strictEqual(resultDom.children.length, 1);
   xmlTest_tearDown();
-}
+});
 
-function test_fieldIsSerialized() {
+test("fieldIsSerialized", () => {
   xmlTest_setUpWithMockBlocks();
   const block = new Blockly.Block(workspace, "field_serializable_test_block");
   block.getField("FIELD").setValue("serialized");
 
   const resultDom = Blockly.Xml.blockToDom(block).childNodes[0];
-  assertEquals("serialized", resultDom.textContent);
-  assertEquals("FIELD", resultDom.getAttribute("name"));
+  assert.strictEqual(resultDom.textContent, "serialized");
+  assert.strictEqual(resultDom.getAttribute("name"), "FIELD");
 
   xmlTest_tearDownWithMockBlocks();
-}
+});
 
-function test_fieldIsNotSerialized() {
+test("fieldIsNotSerialized", () => {
   xmlTest_setUpWithMockBlocks();
   const block = new Blockly.Block(workspace, "field_serializable_test_block");
   block.getField("FIELD").SERIALIZABLE = false;
   block.getField("FIELD").setValue("serialized");
 
   const resultDom = Blockly.Xml.blockToDom(block).childNodes[0];
-  assertEquals("default", resultDom.textContent);
-  assertEquals("TEXTINPUT", resultDom.getAttribute("name"));
+  assert.strictEqual(resultDom.textContent, "default");
+  assert.strictEqual(resultDom.getAttribute("name"), "TEXTINPUT");
 
   xmlTest_tearDownWithMockBlocks();
-}
+});
 
-function test_variableFieldXml_caseSensitive() {
+test("variableFieldXml_caseSensitive", () => {
   const id = "testId";
   const type = "testType";
   const name = "testName";
@@ -476,5 +473,5 @@ function test_variableFieldXml_caseSensitive() {
     ">" +
     name +
     "</field>";
-  assertEquals(goldenXml, generatedXml);
-}
+  assert.strictEqual(generatedXml, goldenXml);
+});

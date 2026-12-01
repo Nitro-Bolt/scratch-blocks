@@ -19,9 +19,7 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-
-var workspace;
+let workspace;
 
 function workspaceCommentTest_setUp() {
   workspace = new Blockly.Workspace();
@@ -31,36 +29,36 @@ function workspaceCommentTest_tearDown() {
   workspace.dispose();
 }
 
-function test_noWorkspaceComments() {
+test("noWorkspaceComments", () => {
   workspaceCommentTest_setUp();
   try {
-    assertEquals(
-      "Empty workspace: no comments (1).",
+    assert.strictEqual(
+      workspace.getTopComments(true).length,
       0,
-      workspace.getTopComments(true).length
+      "Empty workspace: no comments (1)."
     );
-    assertEquals(
-      "Empty workspace: no comments (2).",
+    assert.strictEqual(
+      workspace.getTopComments(false).length,
       0,
-      workspace.getTopComments(false).length
+      "Empty workspace: no comments (2)."
     );
     workspace.clear();
-    assertEquals(
-      "Empty workspace: no comments (3).",
+    assert.strictEqual(
+      workspace.getTopComments(true).length,
       0,
-      workspace.getTopComments(true).length
+      "Empty workspace: no comments (3)."
     );
-    assertEquals(
-      "Empty workspace: no comments (4).",
+    assert.strictEqual(
+      workspace.getTopComments(false).length,
       0,
-      workspace.getTopComments(false).length
+      "Empty workspace: no comments (4)."
     );
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_oneWorkspaceComment() {
+test("oneWorkspaceComment", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -71,42 +69,42 @@ function test_oneWorkspaceComment() {
       false,
       "comment id"
     );
-    assertEquals(
-      "One comment on workspace (1).",
+    assert.strictEqual(
+      workspace.getTopComments(true).length,
       1,
-      workspace.getTopComments(true).length
+      "One comment on workspace (1)."
     );
-    assertEquals(
-      "One comment on workspace  (2).",
+    assert.strictEqual(
+      workspace.getTopComments(false).length,
       1,
-      workspace.getTopComments(false).length
+      "One comment on workspace  (2)."
     );
-    assertEquals(
-      "Comment db contains this comment.",
+    assert.strictEqual(
+      workspace.commentDB_["comment id"],
       comment,
-      workspace.commentDB_["comment id"]
+      "Comment db contains this comment."
     );
     workspace.clear();
-    assertEquals(
-      "Cleared workspace: no comments (3).",
+    assert.strictEqual(
+      workspace.getTopComments(true).length,
       0,
-      workspace.getTopComments(true).length
+      "Cleared workspace: no comments (3)."
     );
-    assertEquals(
-      "Cleared workspace: no comments (4).",
+    assert.strictEqual(
+      workspace.getTopComments(false).length,
       0,
-      workspace.getTopComments(false).length
+      "Cleared workspace: no comments (4)."
     );
-    assertFalse(
-      "Comment DB does not contain this comment.",
-      "comment id" in workspace.commentDB_
+    assert.isFalse(
+      "comment id" in workspace.commentDB_,
+      "Comment DB does not contain this comment."
     );
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_getWorkspaceCommentById() {
+test("getWorkspaceCommentById", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -117,28 +115,28 @@ function test_getWorkspaceCommentById() {
       false,
       "comment id"
     );
-    assertEquals(
-      "Getting a comment by id.",
+    assert.strictEqual(
+      workspace.getCommentById("comment id"),
       comment,
-      workspace.getCommentById("comment id")
+      "Getting a comment by id."
     );
-    assertEquals(
-      "No comment found.",
+    assert.strictEqual(
+      workspace.getCommentById("not a comment"),
       null,
-      workspace.getCommentById("not a comment")
+      "No comment found."
     );
     comment.dispose();
-    assertEquals(
-      "Can't find the comment.",
+    assert.strictEqual(
+      workspace.getCommentById("comment id"),
       null,
-      workspace.getCommentById("comment id")
+      "Can't find the comment."
     );
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_disposeWsCommentTwice() {
+test("disposeWsCommentTwice", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -155,9 +153,9 @@ function test_disposeWsCommentTwice() {
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_wsCommentHeightWidth() {
+test("wsCommentHeightWidth", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -168,23 +166,35 @@ function test_wsCommentHeightWidth() {
       false,
       "comment id"
     );
-    assertEquals("Initial width", 20, comment.getWidth());
-    assertEquals("Initial height", 10, comment.getHeight());
+    assert.strictEqual(comment.getWidth(), 20, "Initial width");
+    assert.strictEqual(comment.getHeight(), 10, "Initial height");
 
     comment.setWidth(30);
-    assertEquals("New width should be different", 30, comment.getWidth());
-    assertEquals("New height should not be different", 10, comment.getHeight());
+    assert.strictEqual(comment.getWidth(), 30, "New width should be different");
+    assert.strictEqual(
+      comment.getHeight(),
+      10,
+      "New height should not be different"
+    );
 
     comment.setHeight(40);
-    assertEquals("New width should not be different", 30, comment.getWidth());
-    assertEquals("New height should be different", 40, comment.getHeight());
+    assert.strictEqual(
+      comment.getWidth(),
+      30,
+      "New width should not be different"
+    );
+    assert.strictEqual(
+      comment.getHeight(),
+      40,
+      "New height should be different"
+    );
     comment.dispose();
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_wsCommentXY() {
+test("wsCommentXY", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -196,20 +206,20 @@ function test_wsCommentXY() {
       "comment id"
     );
     let xy = comment.getXY();
-    assertEquals("Initial X position", 0, xy.x);
-    assertEquals("Initial Y position", 0, xy.y);
+    assert.strictEqual(xy.x, 0, "Initial X position");
+    assert.strictEqual(xy.y, 0, "Initial Y position");
 
     comment.moveBy(10, 100);
     xy = comment.getXY();
-    assertEquals("New X position", 10, xy.x);
-    assertEquals("New Y position", 100, xy.y);
+    assert.strictEqual(xy.x, 10, "New X position");
+    assert.strictEqual(xy.y, 100, "New Y position");
     comment.dispose();
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_wsCommentText() {
+test("wsCommentText", () => {
   workspaceCommentTest_setUp();
 
   Blockly.Events.fire = temporary_fireEvent;
@@ -223,45 +233,45 @@ function test_wsCommentText() {
       false,
       "comment id"
     );
-    assertEquals("Check comment text", "comment text", comment.getText());
-    assertEquals(
-      "Workspace undo stack has one event",
+    assert.strictEqual(comment.getText(), "comment text", "Check comment text");
+    assert.strictEqual(
+      workspace.undoStack_.length,
       1,
-      workspace.undoStack_.length
+      "Workspace undo stack has one event"
     );
 
     comment.setText("comment text");
-    assertEquals(
-      "Comment text has not changed",
+    assert.strictEqual(
+      comment.getText(),
       "comment text",
-      comment.getText()
+      "Comment text has not changed"
     );
     // Setting the text to the old value does not fire an event.
-    assertEquals(
-      "Workspace undo stack has one event",
+    assert.strictEqual(
+      workspace.undoStack_.length,
       1,
-      workspace.undoStack_.length
+      "Workspace undo stack has one event"
     );
 
     comment.setText("new comment text");
-    assertEquals(
-      "Comment text has changed",
+    assert.strictEqual(
+      comment.getText(),
       "new comment text",
-      comment.getText()
+      "Comment text has changed"
     );
-    assertEquals(
-      "Workspace undo stack has two events",
+    assert.strictEqual(
+      workspace.undoStack_.length,
       2,
-      workspace.undoStack_.length
+      "Workspace undo stack has two events"
     );
     comment.dispose();
   } finally {
     workspaceCommentTest_tearDown();
     Blockly.Events.fire = savedFireFunc;
   }
-}
+});
 
-function test_workspaceCommentMinimized() {
+test("workspaceCommentMinimized", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -272,13 +282,13 @@ function test_workspaceCommentMinimized() {
       true,
       "comment id"
     );
-    assertEquals("Comment is minimized", true, comment.isMinimized());
+    assert.strictEqual(comment.isMinimized(), true, "Comment is minimized");
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});
 
-function test_workspaceCommentMinimizedFromXml() {
+test("workspaceCommentMinimizedFromXml", () => {
   workspaceCommentTest_setUp();
   try {
     const comment = new Blockly.WorkspaceComment(
@@ -290,27 +300,27 @@ function test_workspaceCommentMinimizedFromXml() {
       "comment id"
     );
     const commentXml = comment.toXml();
-    const xml = goog.dom.createDom("xml");
+    const xml = document.createElement("xml");
     xml.appendChild(commentXml);
     comment.dispose();
-    assertEquals(
-      "Comment is no longer on workspace",
+    assert.strictEqual(
+      workspace.getCommentById("comment id"),
       null,
-      workspace.getCommentById("comment id")
+      "Comment is no longer on workspace"
     );
     Blockly.Xml.domToWorkspace(xml, workspace);
     const importedComment = workspace.getCommentById("comment id");
-    assertNotEquals(
-      "Comment loaded from xml is on workspace",
+    assert.notStrictEqual(
+      importedComment,
       null,
-      importedComment
+      "Comment loaded from xml is on workspace"
     );
-    assertEquals(
-      "Imported comment is minimized",
+    assert.strictEqual(
+      importedComment.isMinimized(),
       true,
-      importedComment.isMinimized()
+      "Imported comment is minimized"
     );
   } finally {
     workspaceCommentTest_tearDown();
   }
-}
+});

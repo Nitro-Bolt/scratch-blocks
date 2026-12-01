@@ -19,11 +19,7 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-goog.require("goog.testing.MockControl");
-
-var workspace;
-//var mockControl_;
+let workspace;
 
 function procedureTest_setUp() {
   Blockly.Blocks[Blockly.PROCEDURES_CALL_BLOCK_TYPE] = {
@@ -61,18 +57,18 @@ function procedureTest_setUp() {
   };
 
   workspace = new Blockly.Workspace();
-  //mockControl_ = new goog.testing.MockControl();
+  //mockControl_ = new MockControl();
 }
 
 function procedureTest_tearDown() {
   delete Blockly.Blocks[Blockly.PROCEDURES_CALL_BLOCK_TYPE];
   delete Blockly.Blocks["foo"];
   delete Blockly.Blocks["loop"];
-  //mockControl_.$tearDown();
+  //mockControl_.restoreAll();
   workspace.dispose();
 }
 
-function test_findCallers_simple_oneCaller() {
+test("findCallers_simple_oneCaller", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     "<variables></variables>" +
@@ -91,14 +87,14 @@ function test_findCallers_simple_oneCaller() {
       { id: "" },
       false
     );
-    assertEquals(1, callers.length);
-    assertEquals("test_1", callers[0].id);
+    assert.strictEqual(callers.length, 1);
+    assert.strictEqual(callers[0].id, "test_1");
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_noRecursion() {
+test("findCallers_noRecursion", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     "<variables></variables>" +
@@ -121,13 +117,13 @@ function test_findCallers_noRecursion() {
 
     // There was a single call to this function, but it was in a stack that
     // should be ignored.
-    assertEquals(0, callers.length);
+    assert.strictEqual(callers.length, 0);
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_allowRecursion() {
+test("findCallers_allowRecursion", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     "<variables></variables>" +
@@ -150,14 +146,14 @@ function test_findCallers_allowRecursion() {
 
     // There was a single call to this function, in the same stack as the
     // definition root.  Recursion is allowed, so it should be found.
-    assertEquals(1, callers.length);
-    assertEquals("test_1", callers[0].id);
+    assert.strictEqual(callers.length, 1);
+    assert.strictEqual(callers[0].id, "test_1");
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_simple_noCallers() {
+test("findCallers_simple_noCallers", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     "<variables></variables>" +
@@ -175,13 +171,13 @@ function test_findCallers_simple_noCallers() {
     );
 
     // There weren't even blocks of type procedures_callnoreturn.
-    assertEquals(0, callers.length);
+    assert.strictEqual(callers.length, 0);
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_wrongProcCode() {
+test("findCallers_wrongProcCode", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     "<variables></variables>" +
@@ -202,13 +198,13 @@ function test_findCallers_wrongProcCode() {
     );
 
     // There was a procedure_callnoreturn call, but it had the wrong procCode.
-    assertEquals(0, callers.length);
+    assert.strictEqual(callers.length, 0);
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_onStatementInput() {
+test("findCallers_onStatementInput", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     '<block type="loop" id="test_1">' +
@@ -234,14 +230,14 @@ function test_findCallers_onStatementInput() {
     );
 
     // There should be one caller, connected to a stack on a statement input.
-    assertEquals(1, callers.length);
-    assertEquals("test_3", callers[0].id);
+    assert.strictEqual(callers.length, 1);
+    assert.strictEqual(callers[0].id, "test_3");
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_multipleStacks() {
+test("findCallers_multipleStacks", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     '<block type="foo" id="test_1"></block>' +
@@ -262,14 +258,14 @@ function test_findCallers_multipleStacks() {
     );
 
     // There should be one caller, but multiple stacks in the workspace.
-    assertEquals(1, callers.length);
-    assertEquals("test_2", callers[0].id);
+    assert.strictEqual(callers.length, 1);
+    assert.strictEqual(callers[0].id, "test_2");
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_findCallers_multipleCallers() {
+test("findCallers_multipleCallers", () => {
   const xml =
     '<xml xmlns="http://www.w3.org/1999/xhtml">' +
     '<block type="' +
@@ -292,16 +288,16 @@ function test_findCallers_multipleCallers() {
     );
 
     // There should be two callers, on two different stacks.
-    assertEquals(2, callers.length);
+    assert.strictEqual(callers.length, 2);
     // Order doesn't matter.
-    assertTrue(callers[0].id == "test_1" || callers[0].id == "test_2");
-    assertTrue(callers[1].id == "test_1" || callers[1].id == "test_2");
+    assert.isTrue(callers[0].id === "test_1" || callers[0].id === "test_2");
+    assert.isTrue(callers[1].id === "test_1" || callers[1].id === "test_2");
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_deleteProcedure_noCallers() {
+test("deleteProcedure_noCallers", () => {
   // If there are no callers, the stack should be deleted.
   procedureTest_setUp();
   const xml =
@@ -317,17 +313,17 @@ function test_deleteProcedure_noCallers() {
     Blockly.Xml.domToWorkspace(Blockly.Xml.textToDom(xml), workspace);
     workspace.getBlockById("test_1").procCode_ = "test_procedure";
     const rootBlock = workspace.getBlockById("test_1");
-    assertTrue(
+    assert.isTrue(
       Blockly.Procedures.deleteProcedureDefCallback("test_procedure", rootBlock)
     );
     // The other two blocks should stick around.
-    assertEquals(2, workspace.getTopBlocks().length);
+    assert.strictEqual(workspace.getTopBlocks().length, 2);
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_deleteProcedure_recursiveCaller() {
+test("deleteProcedure_recursiveCaller", () => {
   // If there is a caller but it's a part of stack starting with definitionRoot,
   // the stack should be deleted.
 
@@ -351,16 +347,16 @@ function test_deleteProcedure_recursiveCaller() {
     Blockly.Xml.domToWorkspace(Blockly.Xml.textToDom(xml), workspace);
     workspace.getBlockById("test_3").procCode_ = "test_procedure";
     const rootBlock = workspace.getBlockById("test_1");
-    assertTrue(
+    assert.isTrue(
       Blockly.Procedures.deleteProcedureDefCallback("test_procedure", rootBlock)
     );
-    assertEquals(0, workspace.getTopBlocks().length);
+    assert.strictEqual(workspace.getTopBlocks().length, 0);
   } finally {
     procedureTest_tearDown();
   }
-}
+});
 
-function test_deleteProcedure_nonRecursiveCaller() {
+test("deleteProcedure_nonRecursiveCaller", () => {
   // If there is a caller and it's not part of the procedure definition, the
   // stack should not be deleted.
 
@@ -377,12 +373,12 @@ function test_deleteProcedure_nonRecursiveCaller() {
     Blockly.Xml.domToWorkspace(Blockly.Xml.textToDom(xml), workspace);
     workspace.getBlockById("test_1").procCode_ = "test_procedure";
     const rootBlock = workspace.getBlockById("test_2");
-    assertFalse(
+    assert.isFalse(
       Blockly.Procedures.deleteProcedureDefCallback("test_procedure", rootBlock)
     );
     // All blocks should stay on the workspace.
-    assertEquals(3, workspace.getTopBlocks().length);
+    assert.strictEqual(workspace.getTopBlocks().length, 3);
   } finally {
     procedureTest_tearDown();
   }
-}
+});

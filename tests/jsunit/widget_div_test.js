@@ -19,8 +19,6 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-
 function widgetdiv_testHelper_makeBBox(left, top, width, height) {
   return {
     left: left,
@@ -37,11 +35,11 @@ function widgetdiv_testHelper_makeSize(width, height) {
   };
 }
 
-var widgetDiv_test_viewport = widgetdiv_testHelper_makeBBox(0, 0, 1000, 1000);
-var widgetDiv_test_widgetSize = widgetdiv_testHelper_makeSize(100, 100);
+const widgetDiv_test_viewport = widgetdiv_testHelper_makeBBox(0, 0, 1000, 1000);
+const widgetDiv_test_widgetSize = widgetdiv_testHelper_makeSize(100, 100);
 
 // Anchor is always 90 px wide and 90 px tall for this test.
-var widgetDiv_test_anchorSize = 90;
+const widgetDiv_test_anchorSize = 90;
 
 function widgetdiv_testHelper_makeAnchor(left, top) {
   return {
@@ -52,7 +50,7 @@ function widgetdiv_testHelper_makeAnchor(left, top) {
   };
 }
 
-function test_widgetDiv_topConflict() {
+test("widgetDiv_topConflict", () => {
   const anchorTop = 50;
   // Anchor placed close to the top.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(500, anchorTop);
@@ -63,10 +61,10 @@ function test_widgetDiv_topConflict() {
     anchorBBox,
     widgetDiv_test_widgetSize
   );
-  assertEquals(anchorTop + widgetDiv_test_anchorSize, calculated);
-}
+  assert.strictEqual(calculated, anchorTop + widgetDiv_test_anchorSize);
+});
 
-function test_widgetDiv_bottomConflict() {
+test("widgetDiv_bottomConflict", () => {
   const anchorTop = 900;
   // Anchor placed close to the bottom.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(500, anchorTop);
@@ -77,10 +75,10 @@ function test_widgetDiv_bottomConflict() {
     anchorBBox,
     widgetDiv_test_widgetSize
   );
-  assertEquals(anchorTop - widgetDiv_test_widgetSize.height, calculated);
-}
+  assert.strictEqual(calculated, anchorTop - widgetDiv_test_widgetSize.height);
+});
 
-function test_widgetDiv_noYConflict() {
+test("widgetDiv_noYConflict", () => {
   const anchorTop = 500;
   // Anchor placed in the middle.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(500, anchorTop);
@@ -91,10 +89,10 @@ function test_widgetDiv_noYConflict() {
     anchorBBox,
     widgetDiv_test_widgetSize
   );
-  assertEquals(anchorTop + widgetDiv_test_anchorSize, calculated);
-}
+  assert.strictEqual(calculated, anchorTop + widgetDiv_test_anchorSize);
+});
 
-function test_widgetDiv_leftConflict_LTR() {
+test("widgetDiv_leftConflict_LTR", () => {
   const anchorLeft = 50;
   // Anchor placed close to the left side.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -106,10 +104,10 @@ function test_widgetDiv_leftConflict_LTR() {
     widgetDiv_test_widgetSize,
     false /* rtl */
   );
-  assertEquals(anchorLeft, calculated);
-}
+  assert.strictEqual(calculated, anchorLeft);
+});
 
-function test_widgetDiv_rightConflict_LTR() {
+test("widgetDiv_rightConflict_LTR", () => {
   const anchorLeft = 950;
   // Anchor placed close to the right side.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -122,10 +120,10 @@ function test_widgetDiv_rightConflict_LTR() {
     widgetDiv_test_widgetSize,
     false /* rtl */
   );
-  assertEquals(1000 - widgetDiv_test_widgetSize.width, calculated);
-}
+  assert.strictEqual(calculated, 1000 - widgetDiv_test_widgetSize.width);
+});
 
-function test_widgetDiv_noXConflict_LTR() {
+test("widgetDiv_noXConflict_LTR", () => {
   const anchorLeft = 500;
   // Anchor in the middle
   const anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -136,10 +134,10 @@ function test_widgetDiv_noXConflict_LTR() {
     widgetDiv_test_widgetSize,
     false /* rtl */
   );
-  assertEquals(anchorLeft, calculated);
-}
+  assert.strictEqual(calculated, anchorLeft);
+});
 
-function test_widgetDiv_leftConflict_RTL() {
+test("widgetDiv_leftConflict_RTL", () => {
   const anchorLeft = 10;
   // Anchor placed close to the left side.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -151,10 +149,10 @@ function test_widgetDiv_leftConflict_RTL() {
     widgetDiv_test_widgetSize,
     true /* rtl */
   );
-  assertEquals(0, calculated);
-}
+  assert.strictEqual(calculated, 0);
+});
 
-function test_widgetDiv_rightConflict_RTL() {
+test("widgetDiv_rightConflict_RTL", () => {
   const anchorLeft = 950;
   // Anchor placed close to the right side.
   const anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -167,10 +165,10 @@ function test_widgetDiv_rightConflict_RTL() {
     widgetDiv_test_widgetSize,
     true /* rtl */
   );
-  assertEquals(1000 - widgetDiv_test_widgetSize.width, calculated);
-}
+  assert.strictEqual(calculated, 1000 - widgetDiv_test_widgetSize.width);
+});
 
-function test_widgetDiv_noXConflict_RTL() {
+test("widgetDiv_noXConflict_RTL", () => {
   const anchorLeft = 500;
   // anchor placed in the middle
   const anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -181,5 +179,8 @@ function test_widgetDiv_noXConflict_RTL() {
     widgetDiv_test_widgetSize,
     true /* rtl */
   );
-  assertEquals(anchorBBox.right - widgetDiv_test_widgetSize.width, calculated);
-}
+  assert.strictEqual(
+    calculated,
+    anchorBBox.right - widgetDiv_test_widgetSize.width
+  );
+});

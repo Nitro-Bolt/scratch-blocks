@@ -22,21 +22,21 @@
  * @fileoverview Layout code for a vertical variant of the flyout.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.VerticalFlyout");
-
-goog.require("Blockly.Block");
-goog.require("Blockly.Comment");
-goog.require("Blockly.Events");
-goog.require("Blockly.Flyout");
-goog.require("Blockly.FlyoutButton");
-goog.require("Blockly.utils");
-goog.require("Blockly.WorkspaceSvg");
-goog.require("goog.dom");
-goog.require("goog.dom.animationFrame.polyfill");
-goog.require("goog.events");
-goog.require("goog.math.Rect");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block.js";
+import "./comment.js";
+import "./events.js";
+import "./flyout_base.js";
+import "./flyout_button.js";
+import "./utils.js";
+import "./workspace_svg.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/dom/animationframe/polyfill.js";
+import "../closure-library/closure/goog/events/events.js";
+import "../closure-library/closure/goog/math/rect.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
 /**
  * Class for a flyout.
@@ -530,17 +530,17 @@ Blockly.VerticalFlyout.prototype.addBlockListeners_ = function (
  * @private
  */
 Blockly.VerticalFlyout.prototype.layout_ = function (contents, gaps) {
-  let i, item, j, child;
+  let item, child;
   const margin = this.MARGIN;
   const flyoutWidth = this.getWidth() / this.workspace_.scale;
   const cursorX = margin;
   let cursorY = margin;
 
-  for (i = 0; (item = contents[i]); i++) {
+  for (let i = 0; (item = contents[i]); i++) {
     if (item.type == "block") {
       const block = item.block;
       const allBlocks = block.getDescendants(false);
-      for (j = 0; (child = allBlocks[j]); j++) {
+      for (let j = 0; (child = allBlocks[j]); j++) {
         // Mark blocks as being inside a flyout.  This is used to detect and
         // prevent the closure of the flyout if the user right-clicks on such a
         // block.

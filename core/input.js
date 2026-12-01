@@ -22,14 +22,12 @@
  * @fileoverview Object representing an input (value, statement, or dummy).
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Input");
-
-goog.require("Blockly.Connection");
-goog.require("Blockly.FieldCheckbox");
-goog.require("Blockly.FieldLabel");
-goog.require("goog.asserts");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./connection.js";
+import "./field_label.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
 
 /**
  * Class for an input with an optional field.
@@ -163,8 +161,8 @@ Blockly.Input.prototype.insertFieldAt = function (index, field, opt_name) {
  * @throws {goog.asserts.AssertionError} if the field is not present.
  */
 Blockly.Input.prototype.removeField = function (name) {
-  let i, field;
-  for (i = 0; (field = this.fieldRow[i]); i++) {
+  let field;
+  for (let i = 0; (field = this.fieldRow[i]); i++) {
     if (field.name === name) {
       this.fieldRow.splice(i, 1);
       field.dispose();
@@ -194,7 +192,7 @@ Blockly.Input.prototype.isVisible = function () {
  * @return {!Array.<!Blockly.Block>} List of blocks to render.
  */
 Blockly.Input.prototype.setVisible = function (visible) {
-  let y, field;
+  let field;
   let renderList = [];
   if (this.visible_ == visible) {
     return renderList;
@@ -202,7 +200,7 @@ Blockly.Input.prototype.setVisible = function (visible) {
   this.visible_ = visible;
 
   const display = visible ? "block" : "none";
-  for (y = 0; (field = this.fieldRow[y]); y++) {
+  for (let y = 0; (field = this.fieldRow[y]); y++) {
     field.setVisible(visible);
   }
   if (this.connection) {
@@ -267,7 +265,7 @@ Blockly.Input.prototype.init = function () {
  * Sever all links to this input.
  */
 Blockly.Input.prototype.dispose = function () {
-  let i, field;
+  let field;
   if (this.mouseDownWrapper_) {
     Blockly.unbindEvent_(this.mouseDownWrapper_);
     this.mouseDownWrapper_ = null;
@@ -275,7 +273,7 @@ Blockly.Input.prototype.dispose = function () {
   if (this.outlinePath) {
     if (this.outlinePath) this.outlinePath.remove();
   }
-  for (i = 0; (field = this.fieldRow[i]); i++) {
+  for (let i = 0; (field = this.fieldRow[i]); i++) {
     field.dispose();
   }
   if (this.connection) {

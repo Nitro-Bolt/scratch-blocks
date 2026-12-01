@@ -7,23 +7,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>Custom Procedure Playground</title>
-    <script src="../blockly_uncompressed.js"></script>
-    <script src="../msg/messages.js"></script>
-    <script src="../blocks/block_extensions.js"></script>
-    <script src="../blocks_common/math.js"></script>
-    <script src="../blocks_common/text.js"></script>
-    <script src="../blocks_common/colour.js"></script>
-    <script src="../blocks_common/checkbox.js"></script>
-    <script src="../blocks/control.js"></script>
-    <script src="../blocks/event.js"></script>
-    <script src="../blocks/motion.js"></script>
-    <script src="../blocks/looks.js"></script>
-    <script src="../blocks/procedures.js"></script>
-    <script src="../blocks/operators.js"></script>
-    <script src="../blocks/sound.js"></script>
-    <script src="../blocks/sensing.js"></script>
-    <script src="../blocks/json.js"></script>
-    <script src="../blocks/data.js"></script>
+    <script src="../dist/blocks.js"></script>
     <style>
       body {
         background-color: #fff;
@@ -52,12 +36,6 @@
             Add text/number input
           </button>
           <button id="boolean" onclick="addBoolean()">Add boolean input</button>
-          <button id="object" onclick="addObject()">Add object input</button>
-          <button id="array" onclick="addArray()">Add array input</button>
-          <button id="color" onclick="addColor()">Add color input</button>
-          <button id="statement" onclick="addStatement()">
-            Add statement input
-          </button>
           <button id="label" onclick="addLabel()">Add label</button>
           <button id="cancelButton" onclick="cancel()">cancel</button>
           <button id="okButton" onclick="applyMutation()">ok</button>
@@ -67,7 +45,6 @@
           <button id="addRndButton" onclick="addRandomInput()">
             add random input
           </button>
-          <input id="changeColour" type="color" value="#FF6680" />
         </td>
       </tr>
     </table>

@@ -20,9 +20,7 @@
 
 "use strict";
 
-goog.provide("Blockly.Blocks.defaultToolbox");
-
-goog.require("Blockly.Blocks");
+import Blockly from "../core/blockly_namespace.js";
 
 /**
  * @fileoverview Provide a default toolbox XML.
@@ -262,8 +260,8 @@ Blockly.Blocks.defaultToolbox =
   "</block>" +
   '<block type="assets_all">' +
   '<value name="SPRITE">' +
-    '<shadow type="control_create_clone_of_menu"></shadow>' +
-  '</value>' +
+  '<shadow type="control_create_clone_of_menu"></shadow>' +
+  "</value>" +
   "</block>" +
   '<block type="assets_metadata" id="assets_metadata">' +
   '<value name="ASSET_MENU">' +

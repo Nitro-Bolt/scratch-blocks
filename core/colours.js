@@ -18,11 +18,8 @@
  * limitations under the License.
  */
 
-"use strict";
-
-goog.provide("Blockly.Colours");
-
-goog.require("Blockly.constants");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 Blockly.Colours = {
   // SVG colours: these must be specificed in #RRGGBB style

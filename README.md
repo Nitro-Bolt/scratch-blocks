@@ -1,52 +1,18 @@
 ## Playgrounds
 
-- **Scratch Blocks playground**: https://nitro-bolt.github.io/scratch-blocks/playgrounds/tests/playground_compressed.html
+The main playground is available at <https://nitro-bolt.github.io/scratch-blocks/tests/playground.html>.
+
+More playgrounds and browser tests are listed at <https://nitro-bolt.github.io/scratch-blocks/>.
 
 ## Local development
 
-Requires Node.js (16 or later) and Java. It is known to work in these environments but should work in many others:
-
- - Windows 10, Node.js 21.6.1 (nodejs.org installer), Java 8 (java.com installer)
- - Windows 10, Node.js 20.10.0 (nodejs.org installer), Java 11 (Temurin-11.0.21+9)
- - macOS 14.2.1, Node.js 20.10.0 (installed manually), Java 21 (Temurin-21.0.1+12)
- - Ubuntu 22.04, Node.js 20.10.0 (installed manually), Java 11 (openjdk-11-jre package)
-
-Install dependencies:
+The project uses Node.js, pnpm, webpack, Mocha, and Playwright. Java, Python, and the Closure compiler are not required.
 
 ```sh
-npm ci
+pnpm i --frozen-lockfile
+pnpm start
 ```
 
-Open `tests/playground.html` in a browser for development. You don't need to rebuild compressed versions for most changes. Open `tests/playground_compressed.html` instead to test if the compressed versions built properly.
+Then open <http://localhost:8102/> or <http://localhost:8102/tests/playground.html>.
 
-To re-build compressed versions, run:
-
-```sh
-npm run prepublish
-```
-
-`scratch-gui` development server must be restarted to update linked `scratch-blocks`.
-
-<!--
-#### Scratch Blocks is a library for building creative computing interfaces.
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/LLK/scratch-blocks/tree/develop.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/LLK/scratch-blocks/tree/develop)
-
-![](https://cloud.githubusercontent.com/assets/747641/15227351/c37c09da-1854-11e6-8dc7-9a298f2b1f01.jpg)
-
-<!--
-## Introduction
-Scratch Blocks is a fork of Google's [Blockly](https://github.com/google/blockly) project that provides a design specification and codebase for building creative computing interfaces. Together with the [Scratch Virtual Machine (VM)](https://github.com/LLK/scratch-vm) this codebase allows for the rapid design and development of visual programming interfaces. Unlike [Blockly](https://github.com/google/blockly), Scratch Blocks does not use [code generators](https://developers.google.com/blockly/guides/configure/web/code-generators), but rather leverages the [Scratch Virtual Machine](https://github.com/LLK/scratch-vm) to create highly dynamic, interactive programming environments.
-
-*This project is in active development and should be considered a "developer preview" at this time.*
-
-## Scratch Blocks
-![](https://cloud.githubusercontent.com/assets/747641/15255731/dad4d028-190b-11e6-9c16-8df7445adc96.png)
-
-Scratch Blocks provides the standard [Scratch](https://scratch.mit.edu) grammar, with blocks that snap together vertically much like LEGO bricks.
-
-## Documentation
-The "getting started" guide including [FAQ](https://scratch.mit.edu/developers#faq) and [design documentation](https://github.com/LLK/scratch-blocks/wiki/Design) can be found in the [wiki](https://github.com/LLK/scratch-blocks/wiki).
-
-## Donate
-We provide [Scratch](https://scratch.mit.edu) free of charge, and want to keep it that way! Please consider making a [donation](https://secure.donationpay.org/scratchfoundation/) to support our continued engineering, design, community, and resource development efforts. Donations of any size are appreciated. Thank you!
--->
+For local integration work, this repository can be linked into the GUI repository's `node_modules` directory.

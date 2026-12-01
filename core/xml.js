@@ -22,19 +22,20 @@
  * @fileoverview XML reader and writer.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
 /**
  * @name Blockly.Xml
  * @namespace
  **/
-goog.provide("Blockly.Xml");
 
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.Events.VarCreate");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block_events.js";
+import "./variable_events.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
+import "../closure-library/closure/goog/dom/dom.js";
 
-goog.require("goog.asserts");
-goog.require("goog.dom");
+Blockly.Xml = Blockly.Xml || {};
 
 /**
  * Encode a block tree as XML.
@@ -43,7 +44,7 @@ goog.require("goog.dom");
  * @return {!Element} XML document.
  */
 Blockly.Xml.workspaceToDom = function (workspace, opt_noId) {
-  let i, comment, block;
+  let comment, block;
   const xml = goog.dom.createDom("xml");
   xml.appendChild(Blockly.Xml.variablesToDom(workspace.getAllVariables()));
   workspace.getGroups().forEach(function (group) {
@@ -52,11 +53,11 @@ Blockly.Xml.workspaceToDom = function (workspace, opt_noId) {
   const comments = workspace.getTopComments(true).filter(function (topComment) {
     return topComment instanceof Blockly.WorkspaceComment;
   });
-  for (i = 0; (comment = comments[i]); i++) {
+  for (let i = 0; (comment = comments[i]); i++) {
     xml.appendChild(comment.toXmlWithXY(opt_noId));
   }
   const blocks = workspace.getTopBlocks(true);
-  for (i = 0; (block = blocks[i]); i++) {
+  for (let i = 0; (block = blocks[i]); i++) {
     xml.appendChild(Blockly.Xml.blockToDomWithXY(block, opt_noId));
   }
   return xml;
@@ -69,9 +70,9 @@ Blockly.Xml.workspaceToDom = function (workspace, opt_noId) {
  * @return {!Element} List of XML elements.
  */
 Blockly.Xml.variablesToDom = function (variableList) {
-  let i, variable;
+  let variable;
   const variables = goog.dom.createDom("variables");
-  for (i = 0; (variable = variableList[i]); i++) {
+  for (let i = 0; (variable = variableList[i]); i++) {
     const element = goog.dom.createDom("variable", null, variable.name);
     element.setAttribute("type", variable.type);
     element.setAttribute("id", variable.getId());
@@ -175,9 +176,9 @@ Blockly.Xml.fieldToDom_ = function (field) {
  * @private
  */
 Blockly.Xml.allFieldsToDom_ = function (block, element) {
-  let i, input, j, field;
-  for (i = 0; (input = block.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  let input, field;
+  for (let i = 0; (input = block.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       const fieldDom = Blockly.Xml.fieldToDom_(field);
       if (fieldDom) {
         if (field.REVERSE_SERIALIZE) {
@@ -197,7 +198,7 @@ Blockly.Xml.allFieldsToDom_ = function (block, element) {
  * @return {!Element} Tree of XML elements.
  */
 Blockly.Xml.blockToDom = function (block, opt_noId) {
-  let i, input, container, shadow;
+  let input, container, shadow;
   const element = goog.dom.createDom(block.isShadow() ? "shadow" : "block");
   element.setAttribute("type", block.type);
   // Carry the preferred monitor presentation with block creation events. This lets
@@ -226,7 +227,7 @@ Blockly.Xml.blockToDom = function (block, opt_noId) {
     element.appendChild(dataElement);
   }
 
-  for (i = 0; (input = block.inputList[i]); i++) {
+  for (let i = 0; (input = block.inputList[i]); i++) {
     let empty = true;
     if (input.type == Blockly.DUMMY_INPUT) {
       continue;
@@ -612,7 +613,6 @@ Blockly.Xml.domToWorkspace = function (xml, workspace) {
  * @return {Array.<string>} An array containing new block IDs.
  */
 Blockly.Xml.appendDomToWorkspace = function (xml, workspace) {
-  let i;
   let bbox; // Bounding box of the current blocks.
   // First check if we have a workspaceSvg, otherwise the blocks have no shape
   // and the position does not matter.
@@ -636,7 +636,7 @@ Blockly.Xml.appendDomToWorkspace = function (xml, workspace) {
     // check position of the new blocks
     let newX = Infinity; // x of top corner
     let newY = Infinity; // y of top corner
-    for (i = 0; i < newBlockIds.length; i++) {
+    for (let i = 0; i < newBlockIds.length; i++) {
       const blockXY = workspace
         .getBlockById(newBlockIds[i])
         .getRelativeToSurfaceXY();
@@ -655,7 +655,7 @@ Blockly.Xml.appendDomToWorkspace = function (xml, workspace) {
     if (workspace.RTL) {
       width = workspace.getWidth();
     }
-    for (i = 0; i < newBlockIds.length; i++) {
+    for (let i = 0; i < newBlockIds.length; i++) {
       const block = workspace.getBlockById(newBlockIds[i]);
       block.moveBy(workspace.RTL ? width - offsetX : offsetX, offsetY);
     }
@@ -671,7 +671,7 @@ Blockly.Xml.appendDomToWorkspace = function (xml, workspace) {
  * @return {!Blockly.Block} The root block created.
  */
 Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
-  let topBlock, i;
+  let topBlock;
   if (xmlBlock instanceof Blockly.Workspace) {
     const swap = xmlBlock;
     xmlBlock = workspace;
@@ -691,10 +691,10 @@ Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
       // Hide connections to speed up assembly.
       topBlock.setConnectionsHidden(true);
       // Render each block.
-      for (i = blocks.length - 1; i >= 0; i--) {
+      for (let i = blocks.length - 1; i >= 0; i--) {
         blocks[i].initSvg();
       }
-      for (i = blocks.length - 1; i >= 0; i--) {
+      for (let i = blocks.length - 1; i >= 0; i--) {
         blocks[i].render(false);
       }
       // Populating the connection database may be deferred until after the
@@ -712,7 +712,7 @@ Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
       // TODO(@picklesrus): #387. Remove when domToBlock avoids resizing.
       workspace.resizeContents();
     } else {
-      for (i = blocks.length - 1; i >= 0; i--) {
+      for (let i = blocks.length - 1; i >= 0; i--) {
         blocks[i].initModel();
       }
     }
@@ -725,7 +725,7 @@ Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
       variablesBeforeCreation
     );
     // Fire a VarCreate event for each (if any) new variable created.
-    for (i = 0; i < newVariables.length; i++) {
+    for (let i = 0; i < newVariables.length; i++) {
       const thisVariable = newVariables[i];
       Blockly.Events.fire(new Blockly.Events.VarCreate(thisVariable));
     }
@@ -737,7 +737,7 @@ Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
   // deferred checks after rendering and re-enabling events so detached blocks
   // stay visible and the VM receives their move events.
   const loadedBlocks = topBlock.getDescendants(false);
-  for (i = 0; i < loadedBlocks.length; i++) {
+  for (let i = 0; i < loadedBlocks.length; i++) {
     if (loadedBlocks[i].restoreInputChecks_) {
       loadedBlocks[i].restoreInputChecks_();
     }
@@ -752,15 +752,15 @@ Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
  *     should be added.
  */
 Blockly.Xml.domToVariables = function (xmlVariables, workspace) {
-  let i, xmlChild;
-  for (i = 0; (xmlChild = xmlVariables.children[i]); i++) {
+  let xmlChild;
+  for (let i = 0; (xmlChild = xmlVariables.children[i]); i++) {
     const type = xmlChild.getAttribute("type");
     const id = xmlChild.getAttribute("id");
     const isLocal = xmlChild.getAttribute("islocal") == "true";
     const isCloud = xmlChild.getAttribute("iscloud") == "true";
     const name = xmlChild.textContent;
 
-    if (typeof type === undefined || type === null) {
+    if (type === null) {
       throw Error("Variable with id, " + id + " is without a type");
     }
     workspace.createVariable(
@@ -784,10 +784,8 @@ Blockly.Xml.domToVariables = function (xmlVariables, workspace) {
  * @private
  */
 Blockly.Xml.domToBlockHeadless_ = function (xmlBlock, workspace) {
-  let i,
-    xmlChild,
+  let xmlChild,
     input,
-    j,
     grandchild,
     commentId,
     bubbleX,
@@ -804,7 +802,7 @@ Blockly.Xml.domToBlockHeadless_ = function (xmlBlock, workspace) {
   block = workspace.newBlock(prototypeName, id);
 
   let blockChild = null;
-  for (i = 0; (xmlChild = xmlBlock.childNodes[i]); i++) {
+  for (let i = 0; (xmlChild = xmlBlock.childNodes[i]); i++) {
     if (xmlChild.nodeType == 3) {
       // Ignore any text at the <block> level.  It's all whitespace anyway.
       continue;
@@ -813,7 +811,7 @@ Blockly.Xml.domToBlockHeadless_ = function (xmlBlock, workspace) {
     // Find any enclosed blocks or shadows in this tag.
     let childBlockElement = null;
     let childShadowElement = null;
-    for (j = 0; (grandchild = xmlChild.childNodes[j]); j++) {
+    for (let j = 0; (grandchild = xmlChild.childNodes[j]); j++) {
       if (grandchild.nodeType == 1) {
         if (grandchild.nodeName.toLowerCase() == "block") {
           childBlockElement = /** @type {!Element} */ (grandchild);
@@ -1000,7 +998,7 @@ Blockly.Xml.domToBlockHeadless_ = function (xmlBlock, workspace) {
   if (xmlBlock.nodeName.toLowerCase() == "shadow") {
     // Ensure all children are also shadows.
     const children = block.getChildren(false);
-    for (i = 0; (child = children[i]); i++) {
+    for (let i = 0; (child = children[i]); i++) {
       goog.asserts.assert(
         child.isShadow(),
         "Shadow block not allowed non-shadow child."
@@ -1137,25 +1135,11 @@ Blockly.Xml.domToField_ = function (block, fieldName, xml) {
  * @param {!Element} xmlBlock XML block element.
  */
 Blockly.Xml.deleteNext = function (xmlBlock) {
-  let i, child;
-  for (i = 0; (child = xmlBlock.childNodes[i]); i++) {
+  let child;
+  for (let i = 0; (child = xmlBlock.childNodes[i]); i++) {
     if (child.nodeName.toLowerCase() == "next") {
       xmlBlock.removeChild(child);
       break;
     }
   }
 };
-
-// Export symbols that would otherwise be renamed by Closure compiler.
-if (!goog.global["Blockly"]) {
-  goog.global["Blockly"] = {};
-}
-if (!goog.global["Blockly"]["Xml"]) {
-  goog.global["Blockly"]["Xml"] = {};
-}
-goog.global["Blockly"]["Xml"]["domToText"] = Blockly.Xml.domToText;
-goog.global["Blockly"]["Xml"]["domToWorkspace"] = Blockly.Xml.domToWorkspace;
-goog.global["Blockly"]["Xml"]["textToDom"] = Blockly.Xml.textToDom;
-goog.global["Blockly"]["Xml"]["workspaceToDom"] = Blockly.Xml.workspaceToDom;
-goog.global["Blockly"]["Xml"]["clearWorkspaceAndLoadFromXml"] =
-  Blockly.Xml.clearWorkspaceAndLoadFromXml;

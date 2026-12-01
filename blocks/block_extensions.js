@@ -27,10 +27,10 @@
  */
 "use strict";
 
-goog.provide("Blockly.ScratchBlocks.Extensions");
+import Blockly from "../core/blockly_namespace.js";
 
-goog.require("Blockly.Colours");
-goog.require("Blockly.constants");
+Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
+Blockly.ScratchBlocks.Extensions = {};
 
 /**
  * Helper function that generates an extension based on a category name.
@@ -209,13 +209,13 @@ Blockly.ScratchBlocks.Extensions.PROCEDURE_DEF_CONTEXTMENU = {
    * @this Blockly.Block
    */
   customContextMenu: function (menuOptions) {
-    let i, option, procCode, rootBlock;
+    let option, procCode, rootBlock;
     // Add the edit option at the end.
     menuOptions.push(Blockly.Procedures.makeEditOption(this));
 
     // Find the delete option and update its callback to be specific to
     // functions.
-    for (i = 0; (option = menuOptions[i]); i++) {
+    for (let i = 0; (option = menuOptions[i]); i++) {
       if (option.text == Blockly.Msg.DELETE_BLOCK) {
         const input = this.getInput("custom_block");
         // this is the root block, not the shadow block.
@@ -237,7 +237,7 @@ Blockly.ScratchBlocks.Extensions.PROCEDURE_DEF_CONTEXTMENU = {
       }
     }
     // Find and remove the duplicate option
-    for (i = 0; (option = menuOptions[i]); i++) {
+    for (let i = 0; (option = menuOptions[i]); i++) {
       if (option.text == Blockly.Msg.DUPLICATE) {
         menuOptions.splice(i, 1);
         break;

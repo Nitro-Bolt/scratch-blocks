@@ -24,16 +24,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.Group");
-
-goog.require("Blockly.ContextMenu");
-goog.require("Blockly.Colours");
-goog.require("Blockly.Events.GroupChange");
-goog.require("Blockly.Events.GroupDragOutside");
-goog.require("Blockly.Events.GroupEndDrag");
-goog.require("Blockly.SystemColourPicker");
-goog.require("Blockly.Touch");
-goog.require("goog.dom");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * @param {!Blockly.WorkspaceSvg} workspace Owning workspace.
@@ -587,8 +579,9 @@ Blockly.Group.prototype.finishPointer_ = function (e) {
   }
   this.dragState_ = null;
   this.workspace.resizeContents();
-  if (!state.resizing)
+  if (!state.resizing) {
     Blockly.Events.fire(new Blockly.Events.GroupEndDrag(this, false));
+  }
 };
 
 /**
@@ -732,8 +725,9 @@ Blockly.Group.prototype.onWorkspaceChange_ = function (event) {
       Blockly.Events.BLOCK_MOVE,
       Blockly.Events.BLOCK_DELETE,
     ].indexOf(event.type) === -1
-  )
+  ) {
     return;
+  }
   if (this.collapsed || this.dragState_) return;
   if (this.fitTimer_) clearTimeout(this.fitTimer_);
   const group = this;
@@ -782,8 +776,9 @@ Blockly.Group.prototype.cleanUp = function () {
     this.collapsed ||
     this.workspace.options.readOnly ||
     this.dragState_
-  )
+  ) {
     return;
+  }
   const blocks = this.getOwnedTopBlocks_();
   if (!blocks.length) return;
   const workspace = this.workspace;

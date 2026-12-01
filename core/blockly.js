@@ -22,59 +22,47 @@
  * @fileoverview Core JavaScript library for Blockly.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
 /**
  * The top level namespace used to access the Blockly library.
  * @namespace Blockly
  **/
-goog.provide("Blockly");
 
-goog.require("Blockly.ColourMutation");
-goog.require("Blockly.BlockSvg.render");
-goog.require("Blockly.BlockShapes");
-goog.require("Blockly.DropDownDiv");
-goog.require("Blockly.Events");
-goog.require("Blockly.FieldAngle");
-goog.require("Blockly.FieldCheckbox");
-goog.require("Blockly.FieldColour");
-goog.require("Blockly.FieldColourSlider");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+// The renderer is imported by the blocks entry point.
+import "./dropdowndiv.js";
+import "./events.js";
+import "./field_angle.js";
+import "./field_checkbox.js";
+import "./field_colour_slider.js";
+import "./field_dropdown.js";
+import "./field_image.js";
+import "./field_note.js";
+import "./field_textinput.js";
+import "./field_textinput_removable.js";
+import "./field_textdropdown.js";
+import "./field_number.js";
+import "./field_numberdropdown.js";
+import "./field_matrix.js";
+import "./field_variable.js";
+import "./field_vertical_separator.js";
+import "./generator.js";
+import "./msg.js";
+import "./procedures.js";
+import "./scratch_msgs.js";
+import "./toolbox.js";
+import "./touch.js";
+import "./widgetdiv.js";
+import "./workspace_svg.js";
+import "./constants.js";
+import "./inject.js";
+import "./utils.js";
+import "../closure-library/closure/goog/color/color.js";
+
 // Date picker commented out since it increases footprint by 60%.
 // Add it only if you need it.
 //goog.require('Blockly.FieldDate');
-goog.require("Blockly.FieldDropdown");
-goog.require("Blockly.FieldDropdownEditor");
-goog.require("Blockly.FieldDependentDropdown");
-goog.require("Blockly.FieldMutatorDropdown");
-goog.require("Blockly.FieldExtendable");
-goog.require("Blockly.FieldImage");
-goog.require("Blockly.FieldNote");
-goog.require("Blockly.FieldSlider");
-goog.require("Blockly.FieldTextInput");
-goog.require("Blockly.FieldTextInputRemovable");
-goog.require("Blockly.FieldTextDropdown");
-goog.require("Blockly.FieldNumber");
-goog.require("Blockly.FieldNumberDropdown");
-goog.require("Blockly.FieldMatrix");
-goog.require("Blockly.FieldVariable");
-goog.require("Blockly.FieldVerticalSeparator");
-goog.require("Blockly.Generator");
-goog.require("Blockly.Msg");
-goog.require("Blockly.Procedures");
-goog.require("Blockly.ScratchMsgs");
-goog.require("Blockly.Toolbox");
-goog.require("Blockly.Touch");
-goog.require("Blockly.WidgetDiv");
-goog.require("Blockly.WorkspaceSvg");
-goog.require("Blockly.constants");
-goog.require("Blockly.inject");
-goog.require("Blockly.utils");
-goog.require("goog.color");
-
-// Turn off debugging when compiled.
-/* eslint-disable no-unused-vars */
-const CLOSURE_DEFINES = { "goog.DEBUG": false };
-/* eslint-enable no-unused-vars */
 
 /**
  * The main workspace most recently used.
@@ -209,7 +197,17 @@ Blockly.onKeyDown_ = function (e) {
     // hidden.
     return;
   }
-  const key = e.key.toLowerCase();
+  const legacyKeys = {
+    8: "backspace",
+    27: "escape",
+    46: "delete",
+    67: "c",
+    86: "v",
+    88: "x",
+    89: "y",
+    90: "z",
+  };
+  const key = (e.key || legacyKeys[e.keyCode] || "").toLowerCase();
   let selectedBlocks = Blockly.mainWorkspace.getSelectedBlocks
     ? Blockly.mainWorkspace.getSelectedBlocks()
     : [];
@@ -662,15 +660,15 @@ Blockly.bindEventWithChecks_ = function (
   opt_noCaptureIdentifier,
   opt_noPreventDefault
 ) {
-  let i, type;
+  let type;
   let handled = false;
   const wrapFunc = function (e) {
-    let i, event;
+    let event;
     const captureIdentifier = !opt_noCaptureIdentifier;
     // Handle each touch point separately.  If the event was a mouse event, this
     // will hand back an array with one element, which we're fine handling.
     const events = Blockly.Touch.splitEventByTouches(e);
-    for (i = 0; (event = events[i]); i++) {
+    for (let i = 0; (event = events[i]); i++) {
       if (captureIdentifier && !Blockly.Touch.shouldHandleEvent(event)) {
         continue;
       }
@@ -698,7 +696,7 @@ Blockly.bindEventWithChecks_ = function (
         e.preventDefault();
       }
     };
-    for (i = 0; (type = Blockly.Touch.TOUCH_MAP[name][i]); i++) {
+    for (let i = 0; (type = Blockly.Touch.TOUCH_MAP[name][i]); i++) {
       node.addEventListener(type, touchWrapFunc, false);
       bindData.push([node, type, touchWrapFunc]);
     }
@@ -720,7 +718,7 @@ Blockly.bindEventWithChecks_ = function (
  * @private
  */
 Blockly.bindEvent_ = function (node, name, thisObject, func) {
-  let i, type;
+  let type;
   const wrapFunc = function (e) {
     if (thisObject) {
       func.call(thisObject, e);
@@ -747,7 +745,7 @@ Blockly.bindEvent_ = function (node, name, thisObject, func) {
       // Stop the browser from scrolling/zooming the page.
       e.preventDefault();
     };
-    for (i = 0; (type = Blockly.Touch.TOUCH_MAP[name][i]); i++) {
+    for (let i = 0; (type = Blockly.Touch.TOUCH_MAP[name][i]); i++) {
       node.addEventListener(type, touchWrapFunc, false);
       bindData.push([node, type, touchWrapFunc]);
     }
@@ -791,11 +789,4 @@ if (!goog.global["console"]) {
   };
 }
 
-// Export symbols that would otherwise be renamed by Closure compiler.
-if (!goog.global["Blockly"]) {
-  goog.global["Blockly"] = {};
-}
-goog.global["Blockly"]["getMainWorkspace"] = Blockly.getMainWorkspace;
-goog.global["Blockly"]["goog"] = goog;
 Blockly.goog = goog;
-goog.global["Blockly"]["BlockShapes"] = Blockly.BlockShapes;

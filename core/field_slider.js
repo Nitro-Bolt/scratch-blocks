@@ -24,11 +24,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.FieldSlider");
-
-goog.require("Blockly.DropDownDiv");
-goog.require("Blockly.FieldNumber");
-goog.require("Blockly.FieldTextInput");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * Class for a number slider field.

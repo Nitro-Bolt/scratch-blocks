@@ -22,15 +22,15 @@
  * @fileoverview Variable input field.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.FieldVariable");
-
-goog.require("Blockly.FieldDropdown");
-goog.require("Blockly.Msg");
-goog.require("Blockly.VariableModel");
-goog.require("Blockly.Variables");
-goog.require("goog.asserts");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./field_dropdown.js";
+import "./msg.js";
+import "./variable_model.js";
+import "./variables.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
+import "../closure-library/closure/goog/string/string.js";
 
 /**
  * Class for a variable's dropdown field.
@@ -356,7 +356,7 @@ Blockly.FieldVariable.prototype.getVariableTypes_ = function () {
  * @this {Blockly.FieldVariable}
  */
 Blockly.FieldVariable.dropdownCreate = function () {
-  let variableModelList, i, editText, deleteText;
+  let variableModelList, editText, deleteText;
   const newVariableOptionId = Blockly.NEW_VARIABLE_OPTION_ID;
   variableModelList = [];
   const name = this.getText();
@@ -369,7 +369,7 @@ Blockly.FieldVariable.dropdownCreate = function () {
     variableModelList = [];
     // Get a copy of the list, so that adding rename and new variable options
     // doesn't modify the workspace's list.
-    for (i = 0; i < variableTypes.length; i++) {
+    for (let i = 0; i < variableTypes.length; i++) {
       const variableType = variableTypes[i];
       let variables = workspace.getVariablesOfType(variableType);
       variables = variables.filter(this.valueTypeIsAllowed_.bind(this));
@@ -387,7 +387,7 @@ Blockly.FieldVariable.dropdownCreate = function () {
   }
   const localVariableModels = [];
   const globalVariableModels = [];
-  for (i = 0; i < variableModelList.length; i++) {
+  for (let i = 0; i < variableModelList.length; i++) {
     let variableForScope = variableModelList[i];
     if (workspace && workspace.isFlyout && workspace.targetWorkspace) {
       variableForScope =
@@ -405,14 +405,14 @@ Blockly.FieldVariable.dropdownCreate = function () {
   globalVariableModels.sort(Blockly.VariableModel.compareByName);
 
   const options = [];
-  for (i = 0; i < localVariableModels.length; i++) {
+  for (let i = 0; i < localVariableModels.length; i++) {
     // Set the uuid as the internal representation of the variable.
     options.push([localVariableModels[i].name, localVariableModels[i].getId()]);
   }
   if (localVariableModels.length && globalVariableModels.length) {
     options.push(Blockly.FieldDropdown.SEPARATOR);
   }
-  for (i = 0; i < globalVariableModels.length; i++) {
+  for (let i = 0; i < globalVariableModels.length; i++) {
     options.push([
       globalVariableModels[i].name,
       globalVariableModels[i].getId(),

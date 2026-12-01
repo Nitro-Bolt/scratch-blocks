@@ -22,22 +22,15 @@
  * @fileoverview Methods for dragging a block visually.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.BlockDragger");
-
-goog.require("Blockly.BlockAnimations");
-goog.require("Blockly.Events.BlockMove");
-goog.require("Blockly.Events.DragBlockOutside");
-goog.require("Blockly.Events.EndBlockDrag");
-goog.require("Blockly.Events.GroupChange");
-goog.require("Blockly.Group");
-goog.require("Blockly.InsertionMarkerManager");
-goog.require("Blockly.utils");
-goog.require("Blockly.Xml");
-
-goog.require("goog.math.Coordinate");
-goog.require("goog.asserts");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block_animations.js";
+import "./block_events.js";
+import "./scratch_events.js";
+import "./insertion_marker_manager.js";
+import "../closure-library/closure/goog/math/coordinate.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
 
 /**
  * Class for a block dragger.  It moves blocks around the workspace when they
@@ -171,11 +164,11 @@ Blockly.BlockDragger.prototype.dispose = function () {
  * @private
  */
 Blockly.BlockDragger.initIconData_ = function (block) {
-  let i, descendant;
+  let descendant;
   // Build a list of icons that need to be moved and where they started.
   const dragIconData = [];
   const descendants = block.getDescendants(false);
-  for (i = 0; (descendant = descendants[i]); i++) {
+  for (let i = 0; (descendant = descendants[i]); i++) {
     const icons = descendant.getIcons();
     for (let j = 0; j < icons.length; j++) {
       const data = {
@@ -538,7 +531,10 @@ Blockly.BlockDragger.prototype.fireEndDragEvent_ = function (isOutside) {
  */
 Blockly.BlockDragger.prototype.fireMoveEvent_ = function () {
   const event = new Blockly.Events.BlockMove(this.draggingBlock_);
-  event.oldCoordinate = this.startXY_;
+  const ws = this.workspace_;
+  event.oldCoordinate = ws.RTL
+    ? new goog.math.Coordinate(ws.getWidth() - this.startXY_.x, this.startXY_.y)
+    : this.startXY_;
   event.recordNew();
   Blockly.Events.fire(event);
 };

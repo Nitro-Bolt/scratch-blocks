@@ -22,15 +22,17 @@
  * @fileoverview Events fired as a result of actions in Blockly's editor.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
 /**
  * Events fired as a result of actions in Blockly's editor.
  * @namespace Blockly.Events
  */
-goog.provide("Blockly.Events");
 
-goog.require("goog.math.Coordinate");
+import Blockly from "./blockly_namespace.js";
+import "../closure-library/closure/goog/array/array.js";
+import "../closure-library/closure/goog/math/coordinate.js";
+
+Blockly.Events = Blockly.Events || {};
 
 /**
  * Group ID for new events.  Grouped events are indivisible.
@@ -211,10 +213,10 @@ Blockly.Events.fire = function (event) {
  * @private
  */
 Blockly.Events.fireNow_ = function () {
-  let i, event;
+  let event;
   const queue = Blockly.Events.filter(Blockly.Events.FIRE_QUEUE_, true);
   Blockly.Events.FIRE_QUEUE_.length = 0;
-  for (i = 0; (event = queue[i]); i++) {
+  for (let i = 0; (event = queue[i]); i++) {
     const workspace = Blockly.Workspace.getById(event.workspaceId);
     if (workspace) {
       workspace.fireChangeListener(event);
@@ -229,7 +231,7 @@ Blockly.Events.fireNow_ = function () {
  * @return {!Array.<!Blockly.Events.Abstract>} Array of filtered events.
  */
 Blockly.Events.filter = function (queueIn, forward) {
-  let i, event;
+  let event;
   let queue = queueIn.slice();
   if (!forward) {
     // Undo is merged in reverse order.
@@ -238,7 +240,7 @@ Blockly.Events.filter = function (queueIn, forward) {
   const mergedQueue = [];
   const hash = Object.create(null);
   // Merge duplicates.
-  for (i = 0; (event = queue[i]); i++) {
+  for (let i = 0; (event = queue[i]); i++) {
     if (!event.isNull()) {
       const key = [
         event.type,
@@ -297,7 +299,7 @@ Blockly.Events.filter = function (queueIn, forward) {
   }
   // Move mutation events to the top of the queue.
   // Intentionally skip first event.
-  for (i = 1; (event = queue[i]); i++) {
+  for (let i = 1; (event = queue[i]); i++) {
     if (event.type == Blockly.Events.CHANGE && event.element == "mutation") {
       queue.unshift(queue.splice(i, 1)[0]);
     }
@@ -310,8 +312,8 @@ Blockly.Events.filter = function (queueIn, forward) {
  * in the undo stack.  Called by Blockly.Workspace.clearUndo.
  */
 Blockly.Events.clearPendingUndo = function () {
-  let i, event;
-  for (i = 0; (event = Blockly.Events.FIRE_QUEUE_[i]); i++) {
+  let event;
+  for (let i = 0; (event = Blockly.Events.FIRE_QUEUE_[i]); i++) {
     event.recordUndo = false;
   }
 };
@@ -367,10 +369,10 @@ Blockly.Events.setGroup = function (state) {
  * @private
  */
 Blockly.Events.getDescendantIds_ = function (block) {
-  let i, descendant;
+  let descendant;
   const ids = [];
   const descendants = block.getDescendants(false);
-  for (i = 0; (descendant = descendants[i]); i++) {
+  for (let i = 0; (descendant = descendants[i]); i++) {
     ids[i] = descendant.id;
   }
   return ids;
@@ -455,7 +457,7 @@ Blockly.Events.fromJson = function (json, workspace) {
  * @param {!Blockly.Events.Abstract} event Custom data for event.
  */
 Blockly.Events.disableOrphans = function (event) {
-  let i, child;
+  let child;
   if (
     event.type == Blockly.Events.MOVE ||
     event.type == Blockly.Events.CREATE
@@ -466,7 +468,7 @@ Blockly.Events.disableOrphans = function (event) {
     if (block) {
       if (block.getParent() && !block.getParent().disabled) {
         const children = block.getDescendants(false);
-        for (i = 0; (child = children[i]); i++) {
+        for (let i = 0; (child = children[i]); i++) {
           child.setDisabled(false);
         }
       } else if (

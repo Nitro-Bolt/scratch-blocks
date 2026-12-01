@@ -22,13 +22,13 @@
  * @fileoverview Field for numbers. Includes validator and numpad on touch.
  * @author tmickel@mit.edu (Tim Mickel)
  */
-"use strict";
 
-goog.provide("Blockly.FieldNumber");
-
-goog.require("Blockly.FieldTextInput");
-goog.require("Blockly.Touch");
-goog.require("goog.math");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./field_textinput.js";
+import "./touch.js";
+import "../closure-library/closure/goog/math/math.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
 /**
  * Class for an editable number field.
@@ -280,13 +280,13 @@ Blockly.FieldNumber.prototype.position_ = function () {
  * @private
  */
 Blockly.FieldNumber.prototype.addButtons_ = function (contentDiv) {
-  let i, buttonText;
+  let buttonText;
   const buttonColour = this.sourceBlock_.parentBlock_.getColour();
   const buttonBorderColour = this.sourceBlock_.parentBlock_.getColourTertiary();
 
   // Add numeric keypad buttons
   const buttons = Blockly.FieldNumber.NUMPAD_BUTTONS;
-  for (i = 0; (buttonText = buttons[i]); i++) {
+  for (let i = 0; (buttonText = buttons[i]); i++) {
     const button = document.createElement("button");
     button.setAttribute("role", "menuitem");
     button.setAttribute("class", "blocklyNumPadButton");

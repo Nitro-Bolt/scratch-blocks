@@ -22,13 +22,12 @@
  * @fileoverview Object representing a warning.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Warning");
-
-goog.require("Blockly.Bubble");
-goog.require("Blockly.Events.Ui");
-goog.require("Blockly.Icon");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./bubble.js";
+import "./ui_events.js";
+import "./icon.js";
 
 /**
  * Class for a warning.
@@ -126,7 +125,7 @@ Blockly.Warning.textToDom_ = function (text) {
  * @param {boolean} visible True if the bubble should be visible.
  */
 Blockly.Warning.prototype.setVisible = function (visible) {
-  let i, textElement;
+  let textElement;
   if (visible == this.isVisible()) {
     // No change.
     return;
@@ -149,7 +148,7 @@ Blockly.Warning.prototype.setVisible = function (visible) {
       // Right-align the paragraph.
       // This cannot be done until the bubble is rendered on screen.
       const maxWidth = paragraph.getBBox().width;
-      for (i = 0; (textElement = paragraph.childNodes[i]); i++) {
+      for (let i = 0; (textElement = paragraph.childNodes[i]); i++) {
         textElement.setAttribute("text-anchor", "end");
         textElement.setAttribute("x", maxWidth + Blockly.Bubble.BORDER_WIDTH);
       }

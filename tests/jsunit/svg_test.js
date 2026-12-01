@@ -19,7 +19,7 @@
  */
 "use strict";
 
-var svgTest_workspace;
+let svgTest_workspace;
 
 function svgTest_setUp() {
   svgTest_workspace = Blockly.inject("blocklyDiv", {

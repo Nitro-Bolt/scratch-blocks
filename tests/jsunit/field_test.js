@@ -24,27 +24,27 @@
  */
 "use strict";
 
-function test_field_isEditable_simple() {
+test("field_isEditable_simple", () => {
   const field = new Blockly.Field("Dummy text");
   // EDITABLE is true by default, but without a source block a field can't be
   // edited.
-  assertFalse(
-    "Field without a block is not editable",
-    field.isCurrentlyEditable()
+  assert.isFalse(
+    field.isCurrentlyEditable(),
+    "Field without a block is not editable"
   );
-}
+});
 
-function test_field_isEditable_false() {
+test("field_isEditable_false", () => {
   // Setting EDITABLE to false doesn't matter.
   const field = new Blockly.Field("Dummy text");
   field.EDITABLE = false;
-  assertFalse(
-    "Field without a block is not editable",
-    field.isCurrentlyEditable()
+  assert.isFalse(
+    field.isCurrentlyEditable(),
+    "Field without a block is not editable"
   );
-}
+});
 
-function test_field_isEditable_editableBlock() {
+test("field_isEditable_editableBlock", () => {
   const editableBlock = {
     isEditable: function () {
       return true;
@@ -54,13 +54,13 @@ function test_field_isEditable_editableBlock() {
   const field = new Blockly.Field("Dummy text");
   field.sourceBlock_ = editableBlock;
 
-  assertTrue(
-    "Editable field with editable block is editable",
-    field.isCurrentlyEditable()
+  assert.isTrue(
+    field.isCurrentlyEditable(),
+    "Editable field with editable block is editable"
   );
-}
+});
 
-function test_field_isEditable_editableBlock_false() {
+test("field_isEditable_editableBlock_false", () => {
   const editableBlock = {
     isEditable: function () {
       return true;
@@ -71,13 +71,13 @@ function test_field_isEditable_editableBlock_false() {
   field.sourceBlock_ = editableBlock;
   field.EDITABLE = false;
 
-  assertFalse(
-    "Non-editable field with editable block is not editable",
-    field.isCurrentlyEditable()
+  assert.isFalse(
+    field.isCurrentlyEditable(),
+    "Non-editable field with editable block is not editable"
   );
-}
+});
 
-function test_field_isEditable_nonEditableBlock() {
+test("field_isEditable_nonEditableBlock", () => {
   const nonEditableBlock = {
     isEditable: function () {
       return false;
@@ -87,13 +87,13 @@ function test_field_isEditable_nonEditableBlock() {
   const field = new Blockly.Field("Dummy text");
   field.sourceBlock_ = nonEditableBlock;
 
-  assertFalse(
-    "Editable field with non-editable block is not editable",
-    field.isCurrentlyEditable()
+  assert.isFalse(
+    field.isCurrentlyEditable(),
+    "Editable field with non-editable block is not editable"
   );
-}
+});
 
-function test_field_isEditable_nonEditableBlock_false() {
+test("field_isEditable_nonEditableBlock_false", () => {
   const nonEditableBlock = {
     isEditable: function () {
       return false;
@@ -104,17 +104,18 @@ function test_field_isEditable_nonEditableBlock_false() {
   field.sourceBlock_ = nonEditableBlock;
   field.EDITABLE = false;
 
-  assertFalse(
-    "Non-editable field with non-editable block is not editable",
-    field.isCurrentlyEditable()
+  assert.isFalse(
+    field.isCurrentlyEditable(),
+    "Non-editable field with non-editable block is not editable"
   );
-}
+});
 
-function test_field_register_with_custom_field() {
-  var CustomFieldType = function (value) {
-    CustomFieldType.superClass_.constructor.call(this, value);
+test("field_register_with_custom_field", () => {
+  const CustomFieldType = function (value) {
+    Blockly.Field.call(this, value);
   };
-  goog.inherits(CustomFieldType, Blockly.Field);
+  CustomFieldType.prototype = Object.create(Blockly.Field.prototype);
+  CustomFieldType.prototype.constructor = CustomFieldType;
 
   CustomFieldType.fromJson = function (options) {
     return new CustomFieldType(options["value"]);
@@ -127,12 +128,12 @@ function test_field_register_with_custom_field() {
 
   // before registering
   let field = Blockly.Field.fromJson(json);
-  assertNull(field);
+  assert.isNull(field);
 
   Blockly.Field.register("field_custom_test", CustomFieldType);
 
   // after registering
   field = Blockly.Field.fromJson(json);
-  assertNotNull(field);
-  assertEquals(field.getValue(), "ok");
-}
+  assert.isNotNull(field);
+  assert.strictEqual("ok", field.getValue());
+});

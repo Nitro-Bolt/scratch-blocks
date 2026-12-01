@@ -5,7 +5,6 @@ on:
     branches:
       - develop
   workflow_dispatch:
-    inputs: {}
 
 permissions:
   actions: read
@@ -21,7 +20,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -39,21 +37,30 @@ jobs:
           node-version: 26
           cache: pnpm
 
-      - name: Set up Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: "temurin"
-          java-version: "17"
-          java-package: "jre"
-
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm run prepublish
-
       - name: Update Translations
         run: pnpm run translate
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Lint
+        run: pnpm run test:lint
+
+      - name: Install Playwright
+        run: pnpm exec playwright install --with-deps
+
+      - name: Test
+        run: pnpm test
+
+      - name: Prepare GitHub Pages
+        shell: bash
+        run: |
+          mkdir -p page/node_modules
+          cp -r index.html dist tests media closure-library core blocks blocks_common msg blocks.js page/
+          cp -r node_modules/mocha node_modules/chai page/node_modules/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -61,19 +68,20 @@ jobs:
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: gh-pages
+          path: page
 
       - name: Upload package build artifact
         uses: actions/upload-artifact@v7
         with:
           name: develop-builds
           path: |
-            dist
+            blocks.js
+            blocks
+            blocks_common
+            closure-library
+            core
             media
             msg
-            blockly_compressed.js
-            blocks_compressed.js
-            blockly_uncompressed.js
             package.json
             pnpm-lock.yaml
           retention-days: 1
@@ -81,7 +89,6 @@ jobs:
   publish-build:
     needs: build
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout build branch
         uses: actions/checkout@v7
@@ -98,25 +105,20 @@ jobs:
         run: |
           git config --local user.name "GitHub Action"
           git config --local user.email "action@github.com"
-
           find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
           cp -r "$RUNNER_TEMP/build-output/." .
-
           git add --all
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
             git commit -m "Build: ${GITHUB_SHA::7}"
-
             for attempt in 1 2 3; do
               if git push origin develop-builds; then
                 break
               fi
-
               if [ "$attempt" -eq 3 ]; then
                 exit 1
               fi
-
               sleep $((attempt * 5))
             done
           fi
@@ -127,7 +129,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Deploy GitHub Pages
         id: deployment

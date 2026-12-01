@@ -30,13 +30,13 @@ function verify_DB_(msg, expected, db) {
     }
   }
   if (equal) {
-    assertTrue(msg, true);
+    assert.isTrue(true, msg);
   } else {
-    assertEquals(msg, expected, db.connections_);
+    assert.strictEqual(db.connections_, expected, msg);
   }
 }
 
-function test_DB_addConnection() {
+test("DB_addConnection", () => {
   const db = new Blockly.ConnectionDB();
   const o2 = {
     y_: 2,
@@ -77,9 +77,9 @@ function test_DB_addConnection() {
   };
   db.addConnection(o3b);
   verify_DB_("Adding connection #3b", [o1, o2, o3b, o3a, o4], db);
-}
+});
 
-function test_DB_removeConnection() {
+test("DB_removeConnection", () => {
   const db = new Blockly.ConnectionDB();
   const o1 = {
     y_: 1,
@@ -136,19 +136,19 @@ function test_DB_removeConnection() {
 
   db.removeConnection_(o3b);
   verify_DB_("Removing connection #3b", [], db);
-}
+});
 
-function test_DB_getNeighbours() {
+test("DB_getNeighbours", () => {
   const db = new Blockly.ConnectionDB();
 
   // Search an empty list.
-  assertEquals(
-    helper_getNeighbours(db, 10 /* x */, 10 /* y */, 100 /* radius */).length,
-    0
+  assert.strictEqual(
+    0,
+    helper_getNeighbours(db, 10 /* x */, 10 /* y */, 100 /* radius */).length
   );
 
   // Set up some connections.
-  for (var i = 0; i < 10; i++) {
+  for (let i = 0; i < 10; i++) {
     db.addConnection(
       helper_createConnection(0, i, Blockly.PREVIOUS_STATEMENT, null, true)
     );
@@ -156,39 +156,39 @@ function test_DB_getNeighbours() {
 
   // Test block belongs at beginning.
   let result = helper_getNeighbours(db, 0, 0, 4);
-  assertEquals(5, result.length);
-  for (i = 0; i < result.length; i++) {
-    assertNotEquals(result.indexOf(db.connections_[i]), -1); // contains
+  assert.strictEqual(result.length, 5);
+  for (let i = 0; i < result.length; i++) {
+    assert.notStrictEqual(-1, result.indexOf(db.connections_[i])); // contains
   }
 
   // Test block belongs at middle.
   result = helper_getNeighbours(db, 0, 4, 2);
-  assertEquals(5, result.length);
-  for (i = 0; i < result.length; i++) {
-    assertNotEquals(result.indexOf(db.connections_[i + 2]), -1); // contains
+  assert.strictEqual(result.length, 5);
+  for (let i = 0; i < result.length; i++) {
+    assert.notStrictEqual(-1, result.indexOf(db.connections_[i + 2])); // contains
   }
 
   // Test block belongs at end.
   result = helper_getNeighbours(db, 0, 9, 4);
-  assertEquals(5, result.length);
-  for (i = 0; i < result.length; i++) {
-    assertNotEquals(result.indexOf(db.connections_[i + 5]), -1); // contains
+  assert.strictEqual(result.length, 5);
+  for (let i = 0; i < result.length; i++) {
+    assert.notStrictEqual(-1, result.indexOf(db.connections_[i + 5])); // contains
   }
 
   // Test block has no neighbours due to being out of range in the x direction.
   result = helper_getNeighbours(db, 10, 9, 4);
-  assertEquals(result.length, 0);
+  assert.strictEqual(0, result.length);
 
   // Test block has no neighbours due to being out of range in the y direction.
   result = helper_getNeighbours(db, 0, 19, 4);
-  assertEquals(result.length, 0);
+  assert.strictEqual(0, result.length);
 
   // Test block has no neighbours due to being out of range diagonally.
   result = helper_getNeighbours(db, -2, -2, 2);
-  assertEquals(result.length, 0);
-}
+  assert.strictEqual(0, result.length);
+});
 
-function test_DB_findPositionForConnection() {
+test("DB_findPositionForConnection", () => {
   const db = new Blockly.ConnectionDB();
   db.addConnection(
     helper_createConnection(0, 0, Blockly.PREVIOUS_STATEMENT, null, true)
@@ -206,7 +206,7 @@ function test_DB_findPositionForConnection() {
     helper_createConnection(0, 5, Blockly.PREVIOUS_STATEMENT, null, true)
   );
 
-  assertEquals(5, db.connections_.length);
+  assert.strictEqual(db.connections_.length, 5);
   const conn = helper_createConnection(
     0,
     3,
@@ -214,10 +214,10 @@ function test_DB_findPositionForConnection() {
     null,
     true
   );
-  assertEquals(3, db.findPositionForConnection_(conn));
-}
+  assert.strictEqual(db.findPositionForConnection_(conn), 3);
+});
 
-function test_DB_findConnection() {
+test("DB_findConnection", () => {
   const db = new Blockly.ConnectionDB();
   for (let i = 0; i < 10; i++) {
     db.addConnection(
@@ -236,15 +236,15 @@ function test_DB_findConnection() {
     true
   );
   db.addConnection(conn);
-  assertEquals(conn, db.connections_[db.findConnection(conn)]);
+  assert.strictEqual(db.connections_[db.findConnection(conn)], conn);
 
   conn = helper_createConnection(3, 3, Blockly.PREVIOUS_STATEMENT, null, true);
-  assertEquals(-1, db.findConnection(conn));
-}
+  assert.strictEqual(db.findConnection(conn), -1);
+});
 
-function test_DB_ordering() {
+test("DB_ordering", () => {
   const db = new Blockly.ConnectionDB();
-  for (var i = 0; i < 10; i++) {
+  for (let i = 0; i < 10; i++) {
     db.addConnection(
       helper_createConnection(0, 9 - i, Blockly.PREVIOUS_STATEMENT),
       null,
@@ -252,8 +252,8 @@ function test_DB_ordering() {
     );
   }
 
-  for (i = 0; i < 10; i++) {
-    assertEquals(i, db.connections_[i].y_);
+  for (let i = 0; i < 10; i++) {
+    assert.strictEqual(db.connections_[i].y_, i);
   }
 
   // quasi-random
@@ -273,7 +273,7 @@ function test_DB_ordering() {
     -32, -38, 70, -73, -23, 5, -2, -13, -9, 48, 74, -97, -11, 35, -79, -16, -77,
     83, -57, -53, 35, -44, 100, -27, -15, 5, 39, 33, -19, -20, -95,
   ];
-  for (i = 0; i < xCoords.length; i++) {
+  for (let i = 0; i < xCoords.length; i++) {
     db.addConnection(
       helper_createConnection(
         xCoords[i],
@@ -285,19 +285,19 @@ function test_DB_ordering() {
     );
   }
 
-  for (i = 1; i < xCoords.length; i++) {
-    assertTrue(db.connections_[i].y_ >= db.connections_[i - 1].y_);
+  for (let i = 1; i < xCoords.length; i++) {
+    assert.isTrue(db.connections_[i].y_ >= db.connections_[i - 1].y_);
   }
-}
+});
 
-function test_SearchForClosest() {
+test("SearchForClosest", () => {
   let db = new Blockly.ConnectionDB();
   const sharedWorkspace = { id: "Shared workspace" };
 
   // Search an empty list.
-  assertEquals(
-    null,
-    helper_searchDB(db, 10 /* x */, 10 /* y */, 100 /* radius */)
+  assert.strictEqual(
+    helper_searchDB(db, 10 /* x */, 10 /* y */, 100 /* radius */),
+    null
   );
 
   db.addConnection(
@@ -309,11 +309,11 @@ function test_SearchForClosest() {
       true
     )
   );
-  assertEquals(null, helper_searchDB(db, 0, 0, 5, sharedWorkspace));
+  assert.strictEqual(helper_searchDB(db, 0, 0, 5, sharedWorkspace), null);
 
   db = new Blockly.ConnectionDB();
   for (let i = 0; i < 10; i++) {
-    var tempConn = helper_createConnection(
+    const tempConn = helper_createConnection(
       0,
       i,
       Blockly.PREVIOUS_STATEMENT,
@@ -327,16 +327,16 @@ function test_SearchForClosest() {
   // Should be at 0, 9.
   const last = db.connections_[db.connections_.length - 1];
   // Correct connection is last in db; many connections in radius.
-  assertEquals(last, helper_searchDB(db, 0, 10, 15, sharedWorkspace));
+  assert.strictEqual(helper_searchDB(db, 0, 10, 15, sharedWorkspace), last);
   // Nothing nearby.
-  assertEquals(null, helper_searchDB(db, 100, 100, 3, sharedWorkspace));
+  assert.strictEqual(helper_searchDB(db, 100, 100, 3, sharedWorkspace), null);
   // First in db, exact match.
-  assertEquals(
-    db.connections_[0],
-    helper_searchDB(db, 0, 0, 0, sharedWorkspace)
+  assert.strictEqual(
+    helper_searchDB(db, 0, 0, 0, sharedWorkspace),
+    db.connections_[0]
   );
 
-  tempConn = helper_createConnection(
+  let tempConn = helper_createConnection(
     6,
     6,
     Blockly.PREVIOUS_STATEMENT,
@@ -356,9 +356,9 @@ function test_SearchForClosest() {
   db.addConnection(tempConn);
 
   const result = helper_searchDB(db, 4, 6, 3, sharedWorkspace);
-  assertEquals(5, result.x_);
-  assertEquals(5, result.y_);
-}
+  assert.strictEqual(result.x_, 5);
+  assert.strictEqual(result.y_, 5);
+});
 
 function helper_getNeighbours(db, x, y, radius) {
   return db.getNeighbours(
@@ -412,10 +412,11 @@ function helper_createConnection(
   opt_rendered
 ) {
   const workspace = opt_shared_workspace ? opt_shared_workspace : {};
+  let conn;
   if (opt_rendered) {
-    var conn = new Blockly.RenderedConnection({ workspace: workspace }, type);
+    conn = new Blockly.RenderedConnection({ workspace: workspace }, type);
   } else {
-    var conn = new Blockly.Connection({ workspace: workspace }, type);
+    conn = new Blockly.Connection({ workspace: workspace }, type);
   }
   conn.x_ = x;
   conn.y_ = y;

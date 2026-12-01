@@ -23,11 +23,10 @@
  * Displays an editable 5x5 matrix for controlling LED arrays.
  * @author khanning@gmail.com (Kreg Hanning)
  */
-"use strict";
 
-goog.provide("Blockly.FieldMatrix");
-
-goog.require("Blockly.DropDownDiv");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./dropdowndiv.js";
 
 /**
  * Class for a matrix field.
@@ -297,7 +296,7 @@ Blockly.FieldMatrix.prototype.setValue = function (matrix) {
       )
     );
   }
-  matrix = matrix + Blockly.FieldMatrix.ZEROS.substr(0, 25 - matrix.length);
+  matrix = matrix + Blockly.FieldMatrix.ZEROS.slice(0, 25 - matrix.length);
   this.matrix_ = matrix;
   this.updateMatrix_();
 };
@@ -409,10 +408,6 @@ Blockly.FieldMatrix.prototype.showEditor_ = function () {
   this.updateMatrix_();
 };
 
-this.nodeCallback_ = function (e, num) {
-  console.log(num);
-};
-
 /**
  * Make an svg object that resembles a 3x3 matrix to be used as a button.
  * @param {string} fill The color to fill the matrix nodes.
@@ -501,7 +496,7 @@ Blockly.FieldMatrix.prototype.fillMatrixNode_ = function (node, index, fill) {
 Blockly.FieldMatrix.prototype.setLEDNode_ = function (led, state) {
   if (led < 0 || led > 24) return;
   const matrix =
-    this.matrix_.substr(0, led) + state + this.matrix_.substr(led + 1);
+    this.matrix_.slice(0, led) + state + this.matrix_.slice(led + 1);
   this.setValue(matrix);
 };
 

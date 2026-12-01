@@ -22,24 +22,19 @@
  * @fileoverview Toolbox from whence to create blocks.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Toolbox");
-
-goog.require("Blockly.Events.Ui");
-goog.require("Blockly.Touch");
-goog.require("Blockly.VerticalFlyout");
-goog.require("goog.dom");
-goog.require("goog.dom.TagName");
-goog.require("goog.events");
-goog.require("goog.events.BrowserFeature");
-goog.require("goog.html.SafeHtml");
-goog.require("goog.html.SafeStyle");
-goog.require("goog.math.Rect");
-goog.require("goog.style");
-goog.require("goog.ui.tree.TreeControl");
-goog.require("goog.ui.tree.TreeNode");
-goog.require("goog.string");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./ui_events.js";
+import "./touch.js";
+import "./flyout_vertical.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/dom/tagname.js";
+import "../closure-library/closure/goog/events/events.js";
+import "../closure-library/closure/goog/events/browserfeature.js";
+import "../closure-library/closure/goog/math/rect.js";
+import "../closure-library/closure/goog/style/style.js";
+import "../closure-library/closure/goog/string/string.js";
 
 /**
  * Class for a Toolbox.
@@ -588,7 +583,7 @@ Blockly.Toolbox.CategoryMenu.prototype.createDom = function () {
  * @param {Node} domTree DOM tree of blocks, or null.
  */
 Blockly.Toolbox.CategoryMenu.prototype.populate = function (domTree) {
-  let i, child;
+  let child;
   if (!domTree) {
     return;
   }
@@ -598,7 +593,7 @@ Blockly.Toolbox.CategoryMenu.prototype.populate = function (domTree) {
   this.createDom();
   const categories = [];
   // Find actual categories from the DOM tree.
-  for (i = 0; (child = domTree.childNodes[i]); i++) {
+  for (let i = 0; (child = domTree.childNodes[i]); i++) {
     if (!child.tagName || child.tagName.toUpperCase() != "CATEGORY") {
       continue;
     }
@@ -606,7 +601,7 @@ Blockly.Toolbox.CategoryMenu.prototype.populate = function (domTree) {
   }
 
   // Create a single column of categories
-  for (i = 0; i < categories.length; i++) {
+  for (let i = 0; i < categories.length; i++) {
     child = categories[i];
     const row = goog.dom.createDom("div", "scratchCategoryMenuRow");
     this.table.appendChild(row);
@@ -621,8 +616,8 @@ Blockly.Toolbox.CategoryMenu.prototype.populate = function (domTree) {
  * Dispose of this Category Menu and all of its children.
  */
 Blockly.Toolbox.CategoryMenu.prototype.dispose = function () {
-  let i, category;
-  for (i = 0; (category = this.categories_[i]); i++) {
+  let category;
+  for (let i = 0; (category = this.categories_[i]); i++) {
     category.dispose();
   }
   this.categories_ = [];
@@ -738,8 +733,8 @@ Blockly.Toolbox.Category.prototype.setSelected = function (selected) {
  * @constructor
  */
 Blockly.Toolbox.Category.prototype.parseContents_ = function (domTree) {
-  let i, child;
-  for (i = 0; (child = domTree.childNodes[i]); i++) {
+  let child;
+  for (let i = 0; (child = domTree.childNodes[i]); i++) {
     if (!child.tagName) {
       // Skip
       continue;
@@ -775,7 +770,7 @@ Blockly.Toolbox.Category.prototype.getContents = function () {
  */
 Blockly.Toolbox.Category.prototype.setColour = function (node) {
   const colour = node.getAttribute("colour");
-  const secondaryColour = node.getAttribute("secondaryColour");
+  const secondaryColour = node.getAttribute("secondaryColour") || colour;
   if (goog.isString(colour)) {
     if (colour.match(/^#[0-9a-fA-F]{6,8}$/)) {
       this.colour_ = colour;

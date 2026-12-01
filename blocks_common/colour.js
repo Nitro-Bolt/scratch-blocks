@@ -22,13 +22,12 @@
  * @fileoverview Colour blocks for Blockly.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Blocks.colour");
+import Blockly from "../core/blockly_namespace.js";
+import "../core/blocks.js";
+import "../core/constants.js";
 
-goog.require("Blockly.Blocks");
-
-goog.require("Blockly.constants");
+Blockly.Blocks.colour = Blockly.Blocks.colour || {};
 
 /**
  * Pick a random colour.
@@ -36,7 +35,7 @@ goog.require("Blockly.constants");
  */
 function randomColour() {
   const num = Math.floor(Math.random() * Math.pow(2, 24));
-  return "#" + ("00000" + num.toString(16)).substr(-6);
+  return "#" + ("00000" + num.toString(16)).slice(-6);
 }
 
 Blockly.Blocks["colour_picker"] = {

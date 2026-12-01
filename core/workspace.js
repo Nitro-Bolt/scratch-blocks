@@ -22,15 +22,13 @@
  * @fileoverview Object representing a workspace.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Workspace");
-
-goog.require("Blockly.ProceduresMap");
-goog.require("Blockly.VariableMap");
-goog.require("Blockly.WorkspaceComment");
-goog.require("Blockly.Group");
-goog.require("goog.math");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./variable_map.js";
+import "./workspace_comment.js";
+import "../closure-library/closure/goog/array/array.js";
+import "../closure-library/closure/goog/math/math.js";
 
 /**
  * Class for a workspace.  This is a data structure that contains blocks.
@@ -279,8 +277,9 @@ Blockly.Workspace.prototype.getGroupForBlock = function (blockId, opt_exclude) {
   const groups = this.getGroups();
   for (let i = 0; i < groups.length; i++) {
     const group = groups[i];
-    if (group === opt_exclude || group.blockIds.indexOf(blockId) === -1)
+    if (group === opt_exclude || group.blockIds.indexOf(blockId) === -1) {
       continue;
+    }
     return group;
   }
   return null;
@@ -355,7 +354,7 @@ Blockly.Workspace.prototype.getTopComments = function (ordered) {
  * @return {!Array.<!Blockly.Block>} Array of blocks.
  */
 Blockly.Workspace.prototype.getAllBlocks = function (ordered) {
-  let blocks, i;
+  let blocks;
   if (ordered) {
     // Slow, but ordered.
     // This gets all levels of descendants because getDescendants
@@ -363,7 +362,7 @@ Blockly.Workspace.prototype.getAllBlocks = function (ordered) {
     // list that it's iterating over.
     const topBlocks = this.getTopBlocks(true);
     blocks = [];
-    for (i = 0; i < topBlocks.length; i++) {
+    for (let i = 0; i < topBlocks.length; i++) {
       blocks.push.apply(blocks, topBlocks[i].getDescendants(true));
     }
   } else {
@@ -371,7 +370,7 @@ Blockly.Workspace.prototype.getAllBlocks = function (ordered) {
     // This gets all of levels of descendants by always adding to the
     // list that it's iterating over.
     blocks = this.getTopBlocks(false);
-    for (i = 0; i < blocks.length; i++) {
+    for (let i = 0; i < blocks.length; i++) {
       blocks.push.apply(blocks, blocks[i].getChildren(false));
     }
   }
@@ -646,7 +645,7 @@ Blockly.Workspace.prototype.newBlock = function (prototypeName, opt_id) {
  * @param {boolean} redo False if undo, true if redo.
  */
 Blockly.Workspace.prototype.undo = function (redo) {
-  let i, event;
+  let event;
   const inputStack = redo ? this.redoStack_ : this.undoStack_;
   const outputStack = redo ? this.undoStack_ : this.redoStack_;
   const inputEvent = inputStack.pop();
@@ -663,7 +662,7 @@ Blockly.Workspace.prototype.undo = function (redo) {
     events.push(inputStack.pop());
   }
   // Push these popped events on the opposite stack.
-  for (i = 0; (event = events[i]); i++) {
+  for (let i = 0; (event = events[i]); i++) {
     outputStack.push(event);
   }
   events = Blockly.Events.filter(events, redo);
@@ -677,7 +676,7 @@ Blockly.Workspace.prototype.undo = function (redo) {
     }
   }
   try {
-    for (i = 0; (event = events[i]); i++) {
+    for (let i = 0; (event = events[i]); i++) {
       event.run(redo);
     }
   } finally {
@@ -736,7 +735,7 @@ Blockly.Workspace.prototype.removeChangeListener = function (func) {
  * @param {!Blockly.Events.Abstract} event Event to fire.
  */
 Blockly.Workspace.prototype.fireChangeListener = function (event) {
-  let i, func;
+  let func;
   if (event.recordUndo) {
     this.undoStack_.push(event);
     this.redoStack_.length = 0;
@@ -746,7 +745,7 @@ Blockly.Workspace.prototype.fireChangeListener = function (event) {
   }
   // Copy listeners in case a listener attaches/detaches itself.
   const currentListeners = this.listeners_.slice();
-  for (i = 0; (func = currentListeners[i]); i++) {
+  for (let i = 0; (func = currentListeners[i]); i++) {
     func(event);
   }
 };
@@ -794,9 +793,9 @@ Blockly.Workspace.prototype.getFlyout = function () {
 Blockly.Workspace.prototype.allInputsFilled = function (
   opt_shadowBlocksAreFilled
 ) {
-  let i, block;
+  let block;
   const blocks = this.getTopBlocks(false);
-  for (i = 0; (block = blocks[i]); i++) {
+  for (let i = 0; (block = blocks[i]); i++) {
     if (!block.allInputsFilled(opt_shadowBlocksAreFilled)) {
       return false;
     }
@@ -832,6 +831,11 @@ Blockly.Workspace.prototype.getVariableMap = function () {
 };
 
 /**
+ * Call *before* modifying scripts. WorkspaceSvg overrides this.
+ */
+Blockly.Workspace.prototype.procedureReturnsWillChange = function () {};
+
+/**
  * Database of all workspaces.
  * @private
  */
@@ -845,12 +849,3 @@ Blockly.Workspace.WorkspaceDB_ = Object.create(null);
 Blockly.Workspace.getById = function (id) {
   return Blockly.Workspace.WorkspaceDB_[id] || null;
 };
-
-// Export symbols that would otherwise be renamed by Closure compiler.
-Blockly.Workspace.prototype["clear"] = Blockly.Workspace.prototype.clear;
-Blockly.Workspace.prototype["clearUndo"] =
-  Blockly.Workspace.prototype.clearUndo;
-Blockly.Workspace.prototype["addChangeListener"] =
-  Blockly.Workspace.prototype.addChangeListener;
-Blockly.Workspace.prototype["removeChangeListener"] =
-  Blockly.Workspace.prototype.removeChangeListener;

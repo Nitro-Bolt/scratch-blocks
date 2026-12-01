@@ -24,12 +24,12 @@
  */
 "use strict";
 
-var input;
-var output;
-var previous;
-var next;
+let input;
+let output;
+let previous;
+let next;
 
-var dummyWorkspace;
+let dummyWorkspace;
 
 function connectionTest_setUp() {
   dummyWorkspace = {};
@@ -58,25 +58,25 @@ function connectionTest_tearDown() {
   dummyWorkspace = null;
 }
 
-var isMovableFn = function () {
+const isMovableFn = function () {
   return true;
 };
 /**
  * These tests check that the reasons for failures to connect are consistent
  * (internal view of error states).
  */
-function testCanConnectWithReason_TargetNull() {
+test("CanConnectWithReason_TargetNull", () => {
   connectionTest_setUp();
 
-  assertEquals(
-    Blockly.Connection.REASON_TARGET_NULL,
-    input.canConnectWithReason_(null)
+  assert.strictEqual(
+    input.canConnectWithReason_(null),
+    Blockly.Connection.REASON_TARGET_NULL
   );
 
   connectionTest_tearDown();
-}
+});
 
-function testCanConnectWithReason_Disconnect() {
+test("CanConnectWithReason_Disconnect", () => {
   connectionTest_setUp();
 
   const tempConnection = new Blockly.Connection(
@@ -84,15 +84,15 @@ function testCanConnectWithReason_Disconnect() {
     Blockly.OUTPUT_VALUE
   );
   Blockly.Connection.connectReciprocally_(input, tempConnection);
-  assertEquals(
-    Blockly.Connection.CAN_CONNECT,
-    input.canConnectWithReason_(output)
+  assert.strictEqual(
+    input.canConnectWithReason_(output),
+    Blockly.Connection.CAN_CONNECT
   );
 
   connectionTest_tearDown();
-}
+});
 
-function testCanConnectWithReason_DifferentWorkspaces() {
+test("CanConnectWithReason_DifferentWorkspaces", () => {
   connectionTest_setUp();
 
   input = new Blockly.Connection({ workspace: {} }, Blockly.INPUT_VALUE);
@@ -101,195 +101,195 @@ function testCanConnectWithReason_DifferentWorkspaces() {
     Blockly.OUTPUT_VALUE
   );
 
-  assertEquals(
-    Blockly.Connection.REASON_DIFFERENT_WORKSPACES,
-    input.canConnectWithReason_(output)
+  assert.strictEqual(
+    input.canConnectWithReason_(output),
+    Blockly.Connection.REASON_DIFFERENT_WORKSPACES
   );
 
   connectionTest_tearDown();
-}
+});
 
-function testCanConnectWithReason_Self() {
+test("CanConnectWithReason_Self", () => {
   connectionTest_setUp();
 
   const block = { type_: "test block" };
   input.sourceBlock_ = block;
-  assertEquals(
-    Blockly.Connection.REASON_SELF_CONNECTION,
-    input.canConnectWithReason_(input)
+  assert.strictEqual(
+    input.canConnectWithReason_(input),
+    Blockly.Connection.REASON_SELF_CONNECTION
   );
 
   connectionTest_tearDown();
-}
+});
 
-function testCanConnectWithReason_Type() {
+test("CanConnectWithReason_Type", () => {
   connectionTest_setUp();
 
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    input.canConnectWithReason_(previous)
+  assert.strictEqual(
+    input.canConnectWithReason_(previous),
+    Blockly.Connection.REASON_WRONG_TYPE
   );
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    input.canConnectWithReason_(next)
-  );
-
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    output.canConnectWithReason_(previous)
-  );
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    output.canConnectWithReason_(next)
+  assert.strictEqual(
+    input.canConnectWithReason_(next),
+    Blockly.Connection.REASON_WRONG_TYPE
   );
 
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    previous.canConnectWithReason_(input)
+  assert.strictEqual(
+    output.canConnectWithReason_(previous),
+    Blockly.Connection.REASON_WRONG_TYPE
   );
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    previous.canConnectWithReason_(output)
+  assert.strictEqual(
+    output.canConnectWithReason_(next),
+    Blockly.Connection.REASON_WRONG_TYPE
   );
 
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    next.canConnectWithReason_(input)
+  assert.strictEqual(
+    previous.canConnectWithReason_(input),
+    Blockly.Connection.REASON_WRONG_TYPE
   );
-  assertEquals(
-    Blockly.Connection.REASON_WRONG_TYPE,
-    next.canConnectWithReason_(output)
+  assert.strictEqual(
+    previous.canConnectWithReason_(output),
+    Blockly.Connection.REASON_WRONG_TYPE
+  );
+
+  assert.strictEqual(
+    next.canConnectWithReason_(input),
+    Blockly.Connection.REASON_WRONG_TYPE
+  );
+  assert.strictEqual(
+    next.canConnectWithReason_(output),
+    Blockly.Connection.REASON_WRONG_TYPE
   );
 
   connectionTest_tearDown();
-}
+});
 
-function testCanConnectWithReason_CanConnect() {
+test("CanConnectWithReason_CanConnect", () => {
   connectionTest_setUp();
 
-  assertEquals(
-    Blockly.Connection.CAN_CONNECT,
-    previous.canConnectWithReason_(next)
+  assert.strictEqual(
+    previous.canConnectWithReason_(next),
+    Blockly.Connection.CAN_CONNECT
   );
-  assertEquals(
-    Blockly.Connection.CAN_CONNECT,
-    next.canConnectWithReason_(previous)
+  assert.strictEqual(
+    next.canConnectWithReason_(previous),
+    Blockly.Connection.CAN_CONNECT
   );
-  assertEquals(
-    Blockly.Connection.CAN_CONNECT,
-    input.canConnectWithReason_(output)
+  assert.strictEqual(
+    input.canConnectWithReason_(output),
+    Blockly.Connection.CAN_CONNECT
   );
-  assertEquals(
-    Blockly.Connection.CAN_CONNECT,
-    output.canConnectWithReason_(input)
+  assert.strictEqual(
+    output.canConnectWithReason_(input),
+    Blockly.Connection.CAN_CONNECT
   );
 
   connectionTest_tearDown();
-}
+});
 
 /**
  * The next set of tests checks that exceptions are being thrown at the correct
  * times (external view of errors).
  */
-function testCheckConnection_Self() {
+test("CheckConnection_Self", () => {
   connectionTest_setUp();
   const block = { type_: "test block" };
   input.sourceBlock_ = block;
   try {
     input.checkConnection_(input);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypeInputPrev() {
+test("CheckConnection_TypeInputPrev", () => {
   connectionTest_setUp();
   try {
     input.checkConnection_(previous);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypeInputNext() {
+test("CheckConnection_TypeInputNext", () => {
   connectionTest_setUp();
   try {
     input.checkConnection_(next);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypeOutputPrev() {
+test("CheckConnection_TypeOutputPrev", () => {
   connectionTest_setUp();
   try {
     output.checkConnection_(previous);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypePrevInput() {
+test("CheckConnection_TypePrevInput", () => {
   connectionTest_setUp();
   try {
     previous.checkConnection_(input);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypePrevOutput() {
+test("CheckConnection_TypePrevOutput", () => {
   connectionTest_setUp();
   try {
     previous.checkConnection_(output);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypeNextInput() {
+test("CheckConnection_TypeNextInput", () => {
   connectionTest_setUp();
   try {
     next.checkConnection_(input);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function testCheckConnection_TypeNextOutput() {
+test("CheckConnection_TypeNextOutput", () => {
   connectionTest_setUp();
   try {
     next.checkConnection_(output);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
 
   connectionTest_tearDown();
-}
+});
 
-function test_isConnectionAllowed_Distance() {
+test("isConnectionAllowed_Distance", () => {
   const sharedWorkspace = {};
   // Two connections of opposite types near each other.
   const one = helper_createConnection(
@@ -310,14 +310,14 @@ function test_isConnectionAllowed_Distance() {
   );
   two.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
 
-  assertTrue(two.isConnectionAllowed(one, 20.0));
+  assert.isTrue(two.isConnectionAllowed(one, 20.0));
   // Move connections farther apart.
   two.x_ = 100;
   two.y_ = 100;
-  assertFalse(two.isConnectionAllowed(one, 20.0));
-}
+  assert.isFalse(two.isConnectionAllowed(one, 20.0));
+});
 
-function test_isConnectionAllowed_Unrendered() {
+test("isConnectionAllowed_Unrendered", () => {
   const sharedWorkspace = {};
 
   const one = helper_createConnection(
@@ -334,19 +334,19 @@ function test_isConnectionAllowed_Unrendered() {
   const two = helper_createConnection(0, 0, Blockly.OUTPUT_VALUE);
   two.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
 
-  assertFalse(one.isConnectionAllowed(two));
+  assert.isFalse(one.isConnectionAllowed(two));
   const three = helper_createConnection(0, 0, Blockly.INPUT_VALUE);
   three.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
 
   Blockly.Connection.connectReciprocally_(two, three);
-  assertFalse(one.isConnectionAllowed(two));
+  assert.isFalse(one.isConnectionAllowed(two));
 
   // Don't connect two connections on the same block.
   two.sourceBlock_ = one.sourceBlock_;
-  assertFalse(one.isConnectionAllowed(two));
-}
+  assert.isFalse(one.isConnectionAllowed(two));
+});
 
-function test_isConnectionAllowed_NoNext() {
+test("isConnectionAllowed_NoNext", () => {
   const sharedWorkspace = {};
   const one = helper_createConnection(0, 0, Blockly.NEXT_STATEMENT);
   one.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
@@ -356,7 +356,7 @@ function test_isConnectionAllowed_NoNext() {
   two.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
   two.sourceBlock_.previousConnection = two;
 
-  assertTrue(two.isConnectionAllowed(one));
+  assert.isTrue(two.isConnectionAllowed(one));
 
   const three = helper_createConnection(0, 0, Blockly.PREVIOUS_STATEMENT);
   three.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
@@ -364,10 +364,10 @@ function test_isConnectionAllowed_NoNext() {
   Blockly.Connection.connectReciprocally_(one, three);
 
   // A terminal block is allowed to replace another terminal block.
-  assertTrue(two.isConnectionAllowed(one));
-}
+  assert.isTrue(two.isConnectionAllowed(one));
+});
 
-function test_isConnectionAllowed_InsertionMarker() {
+test("isConnectionAllowed_InsertionMarker", () => {
   const sharedWorkspace = {};
   // Two connections of opposite types near each other.
   const one = helper_createConnection(
@@ -388,10 +388,10 @@ function test_isConnectionAllowed_InsertionMarker() {
     return true;
   };
 
-  assertFalse(one.isConnectionAllowed(two, 20.0));
-}
+  assert.isFalse(one.isConnectionAllowed(two, 20.0));
+});
 
-function testCheckConnection_Okay() {
+test("CheckConnection_Okay", () => {
   connectionTest_setUp();
   previous.checkConnection_(next);
   next.checkConnection_(previous);
@@ -399,9 +399,9 @@ function testCheckConnection_Okay() {
   output.checkConnection_(input);
 
   connectionTest_tearDown();
-}
+});
 
-function test_canConnectWithReason_Procedures_WrongBlockType() {
+test("canConnectWithReason_Procedures_WrongBlockType", () => {
   const sharedWorkspace = {};
   const one = helper_createConnection(0, 0, Blockly.NEXT_STATEMENT);
   one.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
@@ -417,13 +417,13 @@ function test_canConnectWithReason_Procedures_WrongBlockType() {
   two.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
   // Fail because two's source block is the wrong type.
   two.sourceBlock_.type = "wrong_type";
-  assertEquals(
-    Blockly.Connection.REASON_CUSTOM_PROCEDURE,
-    one.canConnectWithReason_(two)
+  assert.strictEqual(
+    one.canConnectWithReason_(two),
+    Blockly.Connection.REASON_CUSTOM_PROCEDURE
   );
-}
+});
 
-function test_canConnectWithReason_Procedures_Pass() {
+test("canConnectWithReason_Procedures_Pass", () => {
   const sharedWorkspace = {};
   const one = helper_createConnection(0, 0, Blockly.NEXT_STATEMENT);
   one.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
@@ -437,10 +437,13 @@ function test_canConnectWithReason_Procedures_Pass() {
   const two = helper_createConnection(0, 0, Blockly.PREVIOUS_STATEMENT);
   two.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
   two.sourceBlock_.type = Blockly.PROCEDURES_PROTOTYPE_BLOCK_TYPE;
-  assertEquals(Blockly.Connection.CAN_CONNECT, one.canConnectWithReason_(two));
-}
+  assert.strictEqual(
+    one.canConnectWithReason_(two),
+    Blockly.Connection.CAN_CONNECT
+  );
+});
 
-function test_canConnectWithReason_Procedures_NextConnection() {
+test("canConnectWithReason_Procedures_NextConnection", () => {
   const sharedWorkspace = {};
   const one = helper_createConnection(0, 0, Blockly.NEXT_STATEMENT);
   one.sourceBlock_ = helper_makeSourceBlock(sharedWorkspace);
@@ -457,5 +460,8 @@ function test_canConnectWithReason_Procedures_NextConnection() {
   // It should be okay, even if two's source block has the wrong type, because
   // it's not trying to connect to the input.
   two.sourceBlock_.type = "wrong_type";
-  assertEquals(Blockly.Connection.CAN_CONNECT, one.canConnectWithReason_(two));
-}
+  assert.strictEqual(
+    one.canConnectWithReason_(two),
+    Blockly.Connection.CAN_CONNECT
+  );
+});

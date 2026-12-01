@@ -22,30 +22,27 @@
  * @fileoverview The class representing one block.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Block");
-
-goog.require("Blockly.Blocks");
-goog.require("Blockly.Colours");
-goog.require("Blockly.Comment");
-goog.require("Blockly.ScratchBlockComment");
-goog.require("Blockly.Connection");
-goog.require("Blockly.Events.BlockChange");
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.Events.BlockDelete");
-goog.require("Blockly.Events.BlockMove");
-goog.require("Blockly.Extensions");
-goog.require("Blockly.FieldLabelSerializable");
-goog.require("Blockly.FieldVariableGetter");
-goog.require("Blockly.Input");
-goog.require("Blockly.Mutator");
-goog.require("Blockly.Warning");
-goog.require("Blockly.Workspace");
-goog.require("Blockly.Xml");
-goog.require("goog.asserts");
-goog.require("goog.math.Coordinate");
-goog.require("goog.string");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./blocks.js";
+import "./colours.js";
+import "./comment.js";
+import "./scratch_block_comment.js";
+import "./connection.js";
+import "./block_events.js";
+import "./extensions.js";
+import "./field_label_serializable.js";
+import "./field_variable_getter.js";
+import "./input.js";
+import "./mutator.js";
+import "./warning.js";
+import "./workspace.js";
+import "./xml.js";
+import "../closure-library/closure/goog/array/array.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
+import "../closure-library/closure/goog/math/coordinate.js";
+import "../closure-library/closure/goog/string/string.js";
 
 /**
  * Class for one block.
@@ -276,7 +273,7 @@ Blockly.Block.prototype.shadowColour_ = null;
  *     all children of this block.
  */
 Blockly.Block.prototype.dispose = function (healStack) {
-  let i, input;
+  let input;
   if (!this.workspace) {
     // Already deleted.
     return;
@@ -310,18 +307,18 @@ Blockly.Block.prototype.dispose = function (healStack) {
     }
 
     // First, dispose of all my children.
-    for (i = this.childBlocks_.length - 1; i >= 0; i--) {
+    for (let i = this.childBlocks_.length - 1; i >= 0; i--) {
       this.childBlocks_[i].dispose(false);
     }
     // Then dispose of myself.
     // Dispose of all inputs and their fields.
-    for (i = 0; (input = this.inputList[i]); i++) {
+    for (let i = 0; (input = this.inputList[i]); i++) {
       input.dispose();
     }
     this.inputList.length = 0;
     // Dispose of any remaining connections (next/previous/output).
     const connections = this.getConnections_(true);
-    for (i = 0; i < connections.length; i++) {
+    for (let i = 0; i < connections.length; i++) {
       const connection = connections[i];
       if (connection.isConnected()) {
         connection.disconnect();
@@ -343,9 +340,9 @@ Blockly.Block.prototype.dispose = function (healStack) {
  * @public
  */
 Blockly.Block.prototype.initModel = function () {
-  let i, input, j, field;
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  let input, field;
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (field.initModel) {
         field.initModel();
       }
@@ -393,7 +390,7 @@ Blockly.Block.prototype.unplug = function (opt_healStack) {
  * @private
  */
 Blockly.Block.prototype.getConnections_ = function () {
-  let i, input;
+  let input;
   const myConnections = [];
   if (this.outputConnection) {
     myConnections.push(this.outputConnection);
@@ -404,7 +401,7 @@ Blockly.Block.prototype.getConnections_ = function () {
   if (this.nextConnection) {
     myConnections.push(this.nextConnection);
   }
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.connection) {
       myConnections.push(input.connection);
     }
@@ -458,8 +455,8 @@ Blockly.Block.prototype.getParent = function () {
  * @return {Blockly.Input} The input that connects to the specified block.
  */
 Blockly.Block.prototype.getInputWithBlock = function (block) {
-  let i, input;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  let input;
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.connection && input.connection.targetBlock() == block) {
       return input;
     }
@@ -473,8 +470,8 @@ Blockly.Block.prototype.getInputWithBlock = function (block) {
  * @return {Blockly.Input} The input that contains the specified connection.
  */
 Blockly.Block.prototype.getInputWithConnection = function (conn) {
-  let i, input;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  let input;
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.connection == conn) {
       return input;
     }
@@ -525,8 +522,8 @@ Blockly.Block.prototype.getPreviousBlock = function () {
  * @return {Blockly.Connection} The first statement connection or null.
  */
 Blockly.Block.prototype.getFirstStatementConnection = function () {
-  let i, input;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  let input;
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.connection && input.connection.type == Blockly.NEXT_STATEMENT) {
       return input.connection;
     }
@@ -558,12 +555,12 @@ Blockly.Block.prototype.getRootBlock = function () {
  * @return {!Array.<!Blockly.Block>} Array of blocks.
  */
 Blockly.Block.prototype.getChildren = function (ordered) {
-  let i, input;
+  let input;
   if (!ordered) {
     return this.childBlocks_;
   }
   const blocks = [];
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.connection) {
       const child = input.connection.targetBlock();
       if (child) {
@@ -626,10 +623,10 @@ Blockly.Block.prototype.setParent = function (newParent) {
  * @return {!Array.<!Blockly.Block>} Flattened array of blocks.
  */
 Blockly.Block.prototype.getDescendants = function (ordered, opt_ignoreShadows) {
-  let child, i;
+  let child;
   const blocks = [this];
   const childBlocks = this.getChildren(ordered);
-  for (i = 0; (child = childBlocks[i]); i++) {
+  for (let i = 0; (child = childBlocks[i]); i++) {
     if (!opt_ignoreShadows || !child.isShadow_) {
       blocks.push.apply(
         blocks,
@@ -769,10 +766,10 @@ Blockly.Block.prototype.isEditable = function () {
  * @param {boolean} editable True if editable.
  */
 Blockly.Block.prototype.setEditable = function (editable) {
-  let i, input, j, field;
+  let input, field;
   this.editable_ = editable;
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       field.updateEditable();
     }
   }
@@ -784,7 +781,7 @@ Blockly.Block.prototype.setEditable = function (editable) {
  * @param {boolean} hidden True if connections are hidden.
  */
 Blockly.Block.prototype.setConnectionsHidden = function (hidden) {
-  let child, i, connection;
+  let child, connection;
   if (!hidden && this.isCollapsed()) {
     if (this.outputConnection) {
       this.outputConnection.setHidden(hidden);
@@ -801,7 +798,7 @@ Blockly.Block.prototype.setConnectionsHidden = function (hidden) {
     }
   } else {
     const myConnections = this.getConnections_(true);
-    for (i = 0; (connection = myConnections[i]); i++) {
+    for (let i = 0; (connection = myConnections[i]); i++) {
       connection.setHidden(hidden);
       if (connection.isSuperior()) {
         child = connection.targetBlock();
@@ -998,9 +995,9 @@ Blockly.Block.prototype.setOnChange = function (onchangeFn) {
  * @return {Blockly.Field} Named field, or null if field does not exist.
  */
 Blockly.Block.prototype.getField = function (name) {
-  let i, input, j, field;
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  let input, field;
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (field.name === name) {
         return field;
       }
@@ -1015,10 +1012,10 @@ Blockly.Block.prototype.getField = function (name) {
  * @package
  */
 Blockly.Block.prototype.getVars = function () {
-  let i, input, j, field;
+  let input, field;
   const vars = [];
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (field.referencesVariables()) {
         vars.push(field.getValue());
       }
@@ -1033,10 +1030,10 @@ Blockly.Block.prototype.getVars = function () {
  * @package
  */
 Blockly.Block.prototype.getVarModels = function () {
-  let i, input, j, field;
+  let input, field;
   const vars = [];
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (field.referencesVariables()) {
         const model = this.workspace.getVariableById(field.getValue());
         // Check if the variable actually exists (and isn't just a potential
@@ -1057,9 +1054,9 @@ Blockly.Block.prototype.getVarModels = function () {
  * @package
  */
 Blockly.Block.prototype.updateVarName = function (variable) {
-  let i, input, j, field;
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  let input, field;
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (field.referencesVariables() && variable.getId() == field.getValue()) {
         field.setText(variable.name);
       }
@@ -1075,9 +1072,9 @@ Blockly.Block.prototype.updateVarName = function (variable) {
  *     an updated name.
  */
 Blockly.Block.prototype.renameVarById = function (oldId, newId) {
-  let i, input, j, field;
-  for (i = 0; (input = this.inputList[i]); i++) {
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+  let input, field;
+  for (let i = 0; (input = this.inputList[i]); i++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (field.referencesVariables() && oldId == field.getValue()) {
         field.setValue(newId);
       }
@@ -1253,13 +1250,12 @@ Blockly.Block.prototype.setInputsInline = function (newBoolean) {
  * @return {boolean} True if inputs are horizontal.
  */
 Blockly.Block.prototype.getInputsInline = function () {
-  let i;
   if (this.inputsInline != undefined) {
     // Set explicitly.
     return this.inputsInline;
   }
   // Not defined explicitly.  Figure out what would look best.
-  for (i = 1; i < this.inputList.length; i++) {
+  for (let i = 1; i < this.inputList.length; i++) {
     if (
       this.inputList[i - 1].type == Blockly.DUMMY_INPUT &&
       this.inputList[i].type == Blockly.DUMMY_INPUT
@@ -1268,7 +1264,7 @@ Blockly.Block.prototype.getInputsInline = function () {
       return false;
     }
   }
-  for (i = 1; i < this.inputList.length; i++) {
+  for (let i = 1; i < this.inputList.length; i++) {
     if (
       this.inputList[i - 1].type == Blockly.INPUT_VALUE &&
       this.inputList[i].type == Blockly.DUMMY_INPUT
@@ -1356,15 +1352,15 @@ Blockly.Block.prototype.toString = function (
   opt_emptyToken,
   opt_showImageAlts
 ) {
-  let i, input, j, field;
+  let input, field;
   let text = [];
   const emptyFieldPlaceholder = opt_emptyToken || "?";
   const showImageAlts = opt_showImageAlts != null ? opt_showImageAlts : true;
   if (this.collapsed_) {
     text.push(this.getInput("_TEMP_COLLAPSED_INPUT").fieldRow[0].text_);
   } else {
-    for (i = 0; (input = this.inputList[i]); i++) {
-      for (j = 0; (field = input.fieldRow[j]); j++) {
+    for (let i = 0; (input = this.inputList[i]); i++) {
+      for (let j = 0; (field = input.fieldRow[j]); j++) {
         if (field instanceof Blockly.FieldImage && !showImageAlts) continue;
         if (field instanceof Blockly.FieldDropdown && !field.getValue()) {
           text.push(emptyFieldPlaceholder);
@@ -1435,7 +1431,7 @@ Blockly.Block.prototype.appendDummyInput = function (opt_name, opt_position) {
  * @param {!Object} json Structured data describing the block.
  */
 Blockly.Block.prototype.jsonInit = function (json) {
-  let i, rawValue;
+  let rawValue;
 
   // Set basic properties of block.
   if (json["colour"] !== undefined) {
@@ -1443,7 +1439,7 @@ Blockly.Block.prototype.jsonInit = function (json) {
   }
 
   // Interpolate the message blocks.
-  i = 0;
+  let i = 0;
   while (json["message" + i] !== undefined) {
     this.interpolate_(
       json["message" + i],
@@ -1503,7 +1499,7 @@ Blockly.Block.prototype.jsonInit = function (json) {
 
   if (Array.isArray(json["extensions"])) {
     const extensionNames = json["extensions"];
-    for (i = 0; i < extensionNames.length; ++i) {
+    for (let i = 0; i < extensionNames.length; ++i) {
       const extensionName = extensionNames[i];
       Blockly.Extensions.apply(extensionName, this, false);
     }
@@ -1687,7 +1683,7 @@ Blockly.Block.prototype.interpolate_ = function (
  * @returns {Array<Blockly.Input>} All inputs added, if opt_returnInputs is true.
  */
 Blockly.Block.prototype.appendArgsList = function (elements, options) {
-  let j, altRepeat, name, newBlock;
+  let altRepeat, name, newBlock;
   if (!elements.length) return [];
 
   if (!options) options = {};
@@ -1752,7 +1748,7 @@ Blockly.Block.prototype.appendArgsList = function (elements, options) {
     if (typeof element == "string") {
       if (element.includes("\n")) {
         const split = element.split("\n");
-        for (j = 0; j < split.length; j++) {
+        for (let j = 0; j < split.length; j++) {
           if (j == 0) {
             if (split[j] !== "") {
               extraElements.push(split[j]);
@@ -1783,13 +1779,14 @@ Blockly.Block.prototype.appendArgsList = function (elements, options) {
           : element["name"];
         switch (element["type"]) {
           case "input_value":
-            if (element["isNewRow"] != undefined) {
+            if (element["isNewRow"] !== undefined) {
               if (opt_position !== undefined) opt_position++;
               emptyFieldStack();
             }
             input = this.appendValueInput(name, opt_position);
-            if (element["isNewRow"] != undefined)
+            if (element["isNewRow"] !== undefined) {
               input.isNewRow = element["isNewRow"];
+            }
             if (opt_position !== undefined) opt_position++;
             if (opt_populate && element.shadowOpcode) {
               const blockType = element.shadowOpcode;
@@ -1820,19 +1817,21 @@ Blockly.Block.prototype.appendArgsList = function (elements, options) {
             if (opt_position !== undefined) emptyFieldStack();
             if (opt_isExtendable) name = "SUBSTACK" + name;
             input = this.appendStatementInput(name, opt_position);
-            if (element["isNewRow"] != undefined)
+            if (element["isNewRow"] !== undefined) {
               input.isNewRow = element["isNewRow"];
+            }
             if (opt_position !== undefined) opt_position++;
             if (opt_position !== undefined) emptyFieldStack();
             break;
           case "input_dummy":
-            if (element["isNewRow"] != undefined) {
+            if (element["isNewRow"] !== undefined) {
               if (opt_position !== undefined) opt_position++;
               emptyFieldStack();
             }
             input = this.appendDummyInput(name, opt_position);
-            if (element["isNewRow"] != undefined)
+            if (element["isNewRow"] !== undefined) {
               input.isNewRow = element["isNewRow"];
+            }
             if (opt_position !== undefined) opt_position++;
             break;
           case "extendable":
@@ -1858,8 +1857,9 @@ Blockly.Block.prototype.appendArgsList = function (elements, options) {
               element["acceptArray"] === true
                 ? this.appendValueInput(name, opt_position).setCheck("Array")
                 : this.appendDummyInput(name, opt_position);
-            if (element["isNewRow"] != undefined)
+            if (element["isNewRow"] !== undefined) {
               input.isNewRow = element["isNewRow"];
+            }
             if (opt_position !== undefined) opt_position++;
             field = Blockly.Field.fromJson(element);
             if (element["acceptArray"] === true) {
@@ -1869,7 +1869,7 @@ Blockly.Block.prototype.appendArgsList = function (elements, options) {
             break;
           default:
             // Place isNewRow fields in a new input, always
-            if (element["isNewRow"] != undefined) {
+            if (element["isNewRow"] !== undefined) {
               if (opt_position !== undefined) opt_position++;
               emptyFieldStack();
               if (!input) {
@@ -1910,7 +1910,7 @@ Blockly.Block.prototype.appendArgsList = function (elements, options) {
         if (element["align"]) {
           input.setAlign(alignmentLookup[element["align"]]);
         }
-        for (j = 0; j < fieldStack.length; j++) {
+        for (let j = 0; j < fieldStack.length; j++) {
           input.appendField(fieldStack[j][0], fieldStack[j][1]);
         }
         fieldStack.length = 0;
@@ -1952,14 +1952,14 @@ Blockly.Block.prototype.appendInput_ = function (type, name, opt_position) {
  *   or null to be the input at the end.
  */
 Blockly.Block.prototype.moveInputBefore = function (name, refName) {
-  let i, input;
+  let input;
   if (name == refName) {
     return;
   }
   // Find both inputs.
   let inputIndex = -1;
   let refIndex = refName ? -1 : this.inputList.length;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.name == name) {
       inputIndex = i;
       if (refIndex != -1) {
@@ -2018,8 +2018,8 @@ Blockly.Block.prototype.moveNumberedInputBefore = function (
  *     opt_quiet is not true.
  */
 Blockly.Block.prototype.removeInput = function (name, opt_quiet) {
-  let i, input;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  let input;
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.name == name) {
       this.removeNumberedInput(i, opt_quiet);
       return;
@@ -2070,8 +2070,8 @@ Blockly.Block.prototype.removeNumberedInput = function (inputIndex, opt_quiet) {
  * @return {Blockly.Input} The input object, or null if input does not exist.
  */
 Blockly.Block.prototype.getInput = function (name) {
-  let i, input;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  let input;
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.name == name) {
       return input;
     }
@@ -2226,7 +2226,7 @@ Blockly.Block.prototype.makeConnection_ = function (type) {
  * @return {boolean} True if all inputs are filled, false otherwise.
  */
 Blockly.Block.prototype.allInputsFilled = function (opt_shadowBlocksAreFilled) {
-  let i, input;
+  let input;
   // Account for the shadow block filledness toggle.
   if (opt_shadowBlocksAreFilled === undefined) {
     opt_shadowBlocksAreFilled = true;
@@ -2236,7 +2236,7 @@ Blockly.Block.prototype.allInputsFilled = function (opt_shadowBlocksAreFilled) {
   }
 
   // Recursively check each input block of the current block.
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (!input.connection) {
       continue;
     }

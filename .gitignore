@@ -1,43 +1,27 @@
-# OSX
+# Operating systems and editors
 .DS_Store
-
-# NPM
-/node_modules
-npm-*
-
-# Project metadata
-.settings
+.vscode/
+.idx/
+.settings/
 .project
 *.komodoproject
 /nbproject/private/
 
-# Unused by scratch-blocks
-dart_compressed.js
-javascript_compressed.js
-lua_compressed.js
-php_compressed.js
-python_compressed.js
+# Dependencies and build output
+/node_modules/
+/dist/
+npm-*
+/scratch-blocks-*.tar
+/scratch-blocks-*.tgz
 
-# Editor
-.vscode
-.idx
-
-/accessible/*
-/dist
-/msg/js/*
-!/msg/js/en.js
-/msg/json/*
-!/msg/json/en.json
-/blockly_compressed.js
-/blockly_uncompressed.js
-/blocks_compressed.js
-/gh-pages/main.js
-/gh-pages/playgrounds
+# Generated and legacy build artifacts
+/*_compressed.js
+/gh-pages/_site/
+/gh-pages/closure-library/
 /gh-pages/Gemfile.lock
-/gh-pages/closure-library
-/gh-pages/_site
+/gh-pages/main.js
+/gh-pages/playgrounds/
 /*compiler*.jar
 /chromedriver
 /out.txt
-# --flagfiles used on Windows
 /*.config

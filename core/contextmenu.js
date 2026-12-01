@@ -22,24 +22,26 @@
  * @fileoverview Functionality for the right-click context menus.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
 /**
  * @name Blockly.ContextMenu
  * @namespace
  */
-goog.provide("Blockly.ContextMenu");
 
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.scratchBlocksUtils");
-goog.require("Blockly.utils");
-goog.require("Blockly.utils.uiMenu");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block_events.js";
+import "./scratch_blocks_utils.js";
+import "./utils.js";
+import "./ui_menu_utils.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/events/events.js";
+import "../closure-library/closure/goog/style/style.js";
+import "../closure-library/closure/goog/ui/menu.js";
+import "../closure-library/closure/goog/ui/menuitem.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
-goog.require("goog.events");
-goog.require("goog.style");
-goog.require("goog.ui.Menu");
-goog.require("goog.ui.MenuItem");
-goog.require("goog.ui.MenuSeparator");
+Blockly.ContextMenu = Blockly.ContextMenu || {};
 
 /**
  * Which block is the context menu attached to?
@@ -98,7 +100,7 @@ Blockly.ContextMenu.show = function (e, options, rtl) {
  * @private
  */
 Blockly.ContextMenu.populate_ = function (options, rtl) {
-  let i, option;
+  let option;
   /* Here's what one option object looks like:
     {text: 'Make It So',
      enabled: true,
@@ -115,7 +117,7 @@ Blockly.ContextMenu.populate_ = function (options, rtl) {
     acceptContextMenuEvents = true;
   });
 
-  for (i = 0; (option = options[i]); i++) {
+  for (let i = 0; (option = options[i]); i++) {
     if (option.separator === true) {
       const separator = new goog.ui.MenuSeparator();
       menu.addChild(separator, true);
@@ -1076,12 +1078,12 @@ Blockly.ContextMenu.workspaceCleanupUnusedVarsOption = function (
   tableCount
 ) {
   const deleteUnused = function () {
-    let i, usages;
+    let usages;
     Blockly.Events.setGroup(true);
 
     const map = ws.getVariableMap();
     const vars = map.getVariablesOfType("");
-    for (i = 0; i < vars.length; i++) {
+    for (let i = 0; i < vars.length; i++) {
       if (vars[i].isLocal) {
         usages = map.getVariableUsesById(vars[i].getId());
         if (!usages || usages.length === 0) {
@@ -1091,7 +1093,7 @@ Blockly.ContextMenu.workspaceCleanupUnusedVarsOption = function (
     }
 
     const lists = map.getVariablesOfType(Blockly.LIST_VARIABLE_TYPE);
-    for (i = 0; i < lists.length; i++) {
+    for (let i = 0; i < lists.length; i++) {
       if (lists[i].isLocal) {
         usages = map.getVariableUsesById(lists[i].getId());
         if (!usages || usages.length === 0) {
@@ -1101,7 +1103,7 @@ Blockly.ContextMenu.workspaceCleanupUnusedVarsOption = function (
     }
 
     const tables = map.getVariablesOfType(Blockly.TABLE_VARIABLE_TYPE);
-    for (i = 0; i < tables.length; i++) {
+    for (let i = 0; i < tables.length; i++) {
       if (tables[i].isLocal) {
         usages = map.getVariableUsesById(tables[i].getId());
         if (!usages || usages.length === 0) {

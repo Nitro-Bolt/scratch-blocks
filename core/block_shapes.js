@@ -24,7 +24,9 @@
  */
 "use strict";
 
-goog.provide("Blockly.BlockShapes");
+import Blockly from "./blockly_namespace.js";
+
+Blockly.BlockShapes = {};
 
 /**
  * Registry of shape definitions.

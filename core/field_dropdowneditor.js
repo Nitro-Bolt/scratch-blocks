@@ -25,15 +25,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.FieldDropdownEditor");
-
-goog.require("Blockly.FieldTextDropdown");
-goog.require("Blockly.DropDownDiv");
-goog.require("goog.style");
-goog.require("goog.events");
-goog.require("goog.dom");
-goog.require("goog.ui.Menu");
-goog.require("goog.ui.MenuItem");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * Class for a dropdown editor field.

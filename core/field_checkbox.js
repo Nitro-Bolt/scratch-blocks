@@ -22,18 +22,10 @@
  * @fileoverview Checkbox field.  Checked or not checked.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-// "super cool staircase" - Cubester & Miyo
-goog.provide("Blockly.FieldCheckbox");
-
-goog.require("Blockly.Events");
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.Events.BlockMove");
-
-goog.require("Blockly.Field");
-
-goog.require("Blockly.Xml");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./field.js";
 
 /**
  * Class for a checkbox field.

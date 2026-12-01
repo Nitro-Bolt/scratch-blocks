@@ -22,24 +22,24 @@
  * @fileoverview Flyout tray containing blocks which may be created.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Flyout");
-
-goog.require("Blockly.Block");
-goog.require("Blockly.Comment");
-goog.require("Blockly.Events");
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.Events.VarCreate");
-goog.require("Blockly.FlyoutButton");
-goog.require("Blockly.FlyoutExtensionCategoryHeader");
-goog.require("Blockly.Gesture");
-goog.require("Blockly.scratchBlocksUtils");
-goog.require("Blockly.Touch");
-goog.require("Blockly.WorkspaceSvg");
-goog.require("goog.dom");
-goog.require("goog.events");
-goog.require("goog.math.Rect");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block.js";
+import "./comment.js";
+import "./events.js";
+import "./block_events.js";
+import "./variable_events.js";
+import "./flyout_button.js";
+import "./flyout_extension_category_header.js";
+import "./gesture.js";
+import "./scratch_blocks_utils.js";
+import "./touch.js";
+import "./workspace_svg.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/events/events.js";
+import "../closure-library/closure/goog/math/rect.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
 /**
  * Class for a flyout.
@@ -444,13 +444,13 @@ Blockly.Flyout.prototype.updateDisplay_ = function () {
  * Hide and empty the flyout.
  */
 Blockly.Flyout.prototype.hide = function () {
-  let x, listen;
+  let listen;
   if (!this.isVisible()) {
     return;
   }
   this.setVisible(false);
   // Delete all the event listeners.
-  for (x = 0; (listen = this.listeners_[x]); x++) {
+  for (let x = 0; (listen = this.listeners_[x]); x++) {
     Blockly.unbindEvent_(listen);
   }
   this.listeners_.length = 0;
@@ -468,7 +468,7 @@ Blockly.Flyout.prototype.hide = function () {
  *     Variables and procedures have a custom set of blocks.
  */
 Blockly.Flyout.prototype.show = function (xmlList) {
-  let i, xml, id, curBlock, curButton;
+  let xml, id, curBlock, curButton;
   this.workspace_.setResizesEnabled(false);
   this.hide();
   this.clearOldBlocks_();
@@ -478,7 +478,7 @@ Blockly.Flyout.prototype.show = function (xmlList) {
   const contents = [];
   const gaps = [];
   this.permanentlyDisabled_.length = 0;
-  for (i = 0; (xml = xmlList[i]); i++) {
+  for (let i = 0; (xml = xmlList[i]); i++) {
     // Handle dynamic categories, represented by a name instead of a list of XML.
     // Look up the correct category generation function and call that to get a
     // valid XML list.
@@ -571,9 +571,9 @@ Blockly.Flyout.prototype.show = function (xmlList) {
   // IE 11 is an incompetent browser that fails to fire mouseout events.
   // When the mouse is over the background, deselect all blocks.
   const deselectAll = function () {
-    let i, block;
+    let block;
     const topBlocks = this.workspace_.getTopBlocks(false);
-    for (i = 0; (block = topBlocks[i]); i++) {
+    for (let i = 0; (block = topBlocks[i]); i++) {
       block.removeSelect();
     }
   };
@@ -613,10 +613,9 @@ Blockly.Flyout.prototype.emptyRecycleBlocks_ = function () {
  * @private
  */
 Blockly.Flyout.prototype.recordCategoryScrollPositions_ = function () {
-  let i;
   this.categoryScrollPositions = [];
   // Record category names and positions using the text label at the top of each one.
-  for (i = 0; i < this.buttons_.length; i++) {
+  for (let i = 0; i < this.buttons_.length; i++) {
     if (this.buttons_[i].getIsCategoryLabel()) {
       const categoryLabel = this.buttons_[i];
       this.categoryScrollPositions.push({
@@ -628,7 +627,7 @@ Blockly.Flyout.prototype.recordCategoryScrollPositions_ = function () {
   // Record the length of each category, setting the final one to 0.
   const numCategories = this.categoryScrollPositions.length;
   if (numCategories > 0) {
-    for (i = 0; i < numCategories - 1; i++) {
+    for (let i = 0; i < numCategories - 1; i++) {
       const currentPos = this.categoryScrollPositions[i].position;
       const nextPos = this.categoryScrollPositions[i + 1].position;
       const length = nextPos - currentPos;
@@ -636,7 +635,7 @@ Blockly.Flyout.prototype.recordCategoryScrollPositions_ = function () {
     }
     this.categoryScrollPositions[numCategories - 1].length = 0;
     // Record the id of each category.
-    for (i = 0; i < numCategories; i++) {
+    for (let i = 0; i < numCategories; i++) {
       const category = this.parentToolbox_.getCategoryByIndex(i);
       if (category && category.id_) {
         this.categoryScrollPositions[i].categoryId = category.id_;
@@ -734,10 +733,10 @@ Blockly.Flyout.prototype.setRecyclingEnabled = function (recycle) {
  * @private
  */
 Blockly.Flyout.prototype.clearOldBlocks_ = function () {
-  let i, block, button;
+  let block, button;
   // Delete any blocks from a previous showing.
   const oldBlocks = this.workspace_.getTopBlocks(false);
-  for (i = 0; (block = oldBlocks[i]); i++) {
+  for (let i = 0; (block = oldBlocks[i]); i++) {
     if (block.workspace == this.workspace_) {
       if (
         this.recyclingEnabled_ &&
@@ -756,7 +755,7 @@ Blockly.Flyout.prototype.clearOldBlocks_ = function () {
   }
   this.backgroundButtons_.length = 0;
 
-  for (i = 0; (button = this.buttons_[i]); i++) {
+  for (let i = 0; (button = this.buttons_[i]); i++) {
     button.dispose();
   }
   this.buttons_.length = 0;

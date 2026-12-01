@@ -3,13 +3,7 @@
  */
 "use strict";
 
-goog.provide("Blockly.Blocks.checkbox");
-
-goog.require("Blockly.Blocks");
-
-goog.require("Blockly.Colours");
-
-goog.require("Blockly.constants");
+import Blockly from "../core/blockly_namespace.js";
 
 Blockly.Blocks["checkbox"] = {
   /**

@@ -24,12 +24,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.FieldMutatorDropdown");
-
-goog.require("Blockly.Events");
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.FieldDropdown");
-goog.require("Blockly.Xml");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * A dropdown field with a transformation for each option value.

@@ -24,9 +24,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.FieldDependentDropdown");
-
-goog.require("Blockly.FieldDropdown");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * A dropdown field whose options are selected using another field's value.

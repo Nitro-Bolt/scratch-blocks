@@ -22,39 +22,40 @@
  * @fileoverview Object representing a workspace rendered as SVG.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.WorkspaceSvg");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./colours.js";
+import "./connection_db.js";
+import "./constants.js";
+import "./data_category.js";
+import "./dropdowndiv.js";
+import "./block_events.js";
+import "./gesture.js";
+import "./grid.js";
+import "./options.js";
+import "./scratch_blocks_utils.js";
+import "./scrollbar.js";
+import "./touch.js";
+import "./trashcan.js";
+import "./workspace.js";
+import "./workspace_audio.js";
+import "./workspace_comment.js";
+import "./workspace_comment_svg.js";
+import "./workspace_comment_render_svg.js";
+import "./workspace_drag_surface_svg.js";
+import "./xml.js";
+import "./zoom_controls.js";
+import "./intersection_observer.js";
+import "../closure-library/closure/goog/array/array.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/math/coordinate.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
+import "../closure-library/closure/goog/math/rect.js";
 
 // TODO(scr): Fix circular dependencies
 //goog.require('Blockly.BlockSvg');
-goog.require("Blockly.Colours");
-goog.require("Blockly.ConnectionDB");
-goog.require("Blockly.constants");
-goog.require("Blockly.DataCategory");
-goog.require("Blockly.DropDownDiv");
-goog.require("Blockly.Events.BlockCreate");
-goog.require("Blockly.Gesture");
-goog.require("Blockly.Grid");
-goog.require("Blockly.Options");
-goog.require("Blockly.scratchBlocksUtils");
-goog.require("Blockly.ScrollbarPair");
-goog.require("Blockly.Touch");
-goog.require("Blockly.Trashcan");
 //goog.require('Blockly.VerticalFlyout');
-goog.require("Blockly.Workspace");
-goog.require("Blockly.WorkspaceAudio");
-goog.require("Blockly.WorkspaceComment");
-goog.require("Blockly.WorkspaceCommentSvg");
-goog.require("Blockly.WorkspaceCommentSvg.render");
-goog.require("Blockly.WorkspaceDragSurfaceSvg");
-goog.require("Blockly.Xml");
-goog.require("Blockly.ZoomControls");
-goog.require("Blockly.IntersectionObserver");
-
-goog.require("goog.dom");
-goog.require("goog.math.Coordinate");
-goog.require("goog.math.Rect");
 
 /**
  * Class for a workspace.  This is an onscreen area with optional trashcan,
@@ -818,8 +819,9 @@ Blockly.WorkspaceSvg.prototype.processProcedureReturnsChanged_ = function () {
     if (
       !Object.prototype.hasOwnProperty.call(initialTypes, changedProcCode) ||
       initialTypes[changedProcCode] === finalTypes[changedProcCode]
-    )
+    ) {
       continue;
+    }
 
     const prototype = Blockly.Procedures.getPrototypeBlock(
       changedProcCode,
@@ -860,8 +862,9 @@ Blockly.WorkspaceSvg.prototype.processProcedureReturnsChanged_ = function () {
     if (
       !Object.prototype.hasOwnProperty.call(initialTypes, procCode) ||
       !Object.prototype.hasOwnProperty.call(finalTypes, procCode)
-    )
+    ) {
       continue;
+    }
 
     const actualReturnType = finalTypes[procCode];
     if (
@@ -878,13 +881,13 @@ Blockly.WorkspaceSvg.prototype.processProcedureReturnsChanged_ = function () {
 
   // Toolbox refresh can be slow, so only do when needed.
   let toolboxOutdated = false;
-  for (procCode in finalTypes) {
+  for (const finalProcCode in finalTypes) {
     // If a current procedure existed but its type has changed, the toolbox must be updated.
     // If a new procedure was created, the toolbox is already updated elsewhere.
     if (
-      Object.prototype.hasOwnProperty.call(finalTypes, procCode) &&
-      Object.prototype.hasOwnProperty.call(initialTypes, procCode) &&
-      initialTypes[procCode] !== finalTypes[procCode]
+      Object.prototype.hasOwnProperty.call(finalTypes, finalProcCode) &&
+      Object.prototype.hasOwnProperty.call(initialTypes, finalProcCode) &&
+      initialTypes[finalProcCode] !== finalTypes[finalProcCode]
     ) {
       toolboxOutdated = true;
       break;
@@ -929,7 +932,6 @@ Blockly.WorkspaceSvg.prototype.resize = function () {
  */
 Blockly.WorkspaceSvg.prototype.updateScreenCalculationsIfScrolled =
   function () {
-    /* eslint-disable indent */
     const currScroll = goog.dom.getDocumentScroll();
     if (
       !goog.math.Coordinate.equals(this.lastRecordedPageScroll_, currScroll)
@@ -937,7 +939,7 @@ Blockly.WorkspaceSvg.prototype.updateScreenCalculationsIfScrolled =
       this.lastRecordedPageScroll_ = currScroll;
       this.updateScreenCalculations_();
     }
-  }; /* eslint-enable indent */
+  };
 
 /**
  * Get the SVG element that forms the drawing surface.
@@ -1147,10 +1149,10 @@ Blockly.WorkspaceSvg.prototype.traceOn = function () {
  * highlight/unhighlight the specified block.
  */
 Blockly.WorkspaceSvg.prototype.highlightBlock = function (id, opt_state) {
-  let i, block;
+  let block;
   if (opt_state === undefined) {
     // Unhighlight all blocks.
-    for (i = 0; (block = this.highlightedBlocks_[i]); i++) {
+    for (let i = 0; (block = this.highlightedBlocks_[i]); i++) {
       block.setHighlighted(false);
     }
     this.highlightedBlocks_.length = 0;
@@ -1363,6 +1365,20 @@ Blockly.WorkspaceSvg.prototype.pasteBlock_ = function (xmlBlock) {
         blockX = -blockX;
       }
     }
+    let collides;
+    do {
+      collides = this.getAllBlocks().some(function (otherBlock) {
+        if (otherBlock === block) return false;
+        const otherXY = otherBlock.getRelativeToSurfaceXY();
+        return (
+          Math.abs(blockX - otherXY.x) <= 1 && Math.abs(blockY - otherXY.y) <= 1
+        );
+      });
+      if (collides) {
+        blockX += this.RTL ? -Blockly.SNAP_RADIUS : Blockly.SNAP_RADIUS;
+        blockY += Blockly.SNAP_RADIUS * 2;
+      }
+    } while (collides);
     block.moveBy(blockX, blockY);
   } finally {
     Blockly.Events.enable();
@@ -1761,8 +1777,9 @@ Blockly.WorkspaceSvg.prototype.updateIndividualSelectionOutlines_ =
     const outlines = [];
     for (let i = 0; i < this.selectedIndividualBlocks_.length; i++) {
       const block = this.selectedIndividualBlocks_[i];
-      if (!block.workspace || block.workspace !== this || !block.svgPath_)
+      if (!block.workspace || block.workspace !== this || !block.svgPath_) {
         continue;
+      }
       const root = block.getRootBlock();
       let rootIndex = roots.indexOf(root);
       if (rootIndex === -1) {
@@ -1804,8 +1821,9 @@ Blockly.WorkspaceSvg.prototype.toggleIndividualBlockSelection = function (
     block.workspace !== this ||
     block.isInFlyout ||
     block.isShadow()
-  )
+  ) {
     return;
+  }
   const root = block.getRootBlock();
   if (this.selectedBlocks_.indexOf(root) !== -1) {
     this.setBlockSelected(root, false);
@@ -2335,7 +2353,6 @@ Blockly.WorkspaceSvg.prototype.onMouseWheel_ = function (e) {
  *   containing the blocks on the workspace.
  */
 Blockly.WorkspaceSvg.prototype.getBlocksBoundingBox = function () {
-  let i;
   const topBlocks = this.getTopBlocks(false);
   const topComments = this.getTopComments(false);
   const topElements = topBlocks.concat(topComments);
@@ -2351,7 +2368,7 @@ Blockly.WorkspaceSvg.prototype.getBlocksBoundingBox = function () {
     boundary = topElements[0].getBoundingRectangle();
 
     // Start at 1 since the 0th block was used for initialization
-    for (i = 1; i < topElements.length; i++) {
+    for (let i = 1; i < topElements.length; i++) {
       const blockBoundary = topElements[i].getBoundingRectangle();
       if (blockBoundary.topLeft.x < boundary.topLeft.x) {
         boundary.topLeft.x = blockBoundary.topLeft.x;
@@ -2376,7 +2393,7 @@ Blockly.WorkspaceSvg.prototype.getBlocksBoundingBox = function () {
   }
 
   // Expand to include groups.
-  for (i = 0; i < groups.length; i++) {
+  for (let i = 0; i < groups.length; i++) {
     const group = groups[i];
     const left = group.x;
     const top = group.y;
@@ -2504,22 +2521,22 @@ Blockly.WorkspaceSvg.prototype.cleanUp = function (opt_blockToMakeSpaceFor) {
 Blockly.WorkspaceSvg.prototype.getOrderedTopBlockColumns_ = function (
   opt_blocks
 ) {
-  let i;
   const topBlocks = opt_blocks || this.getTopBlocks(false);
   const maxWidths = {};
 
   const topComments = this.getTopComments(false);
 
   // Calculate max widths from comments
-  for (i = 0; i < topComments.length; i++) {
+  for (let i = 0; i < topComments.length; i++) {
     const comment = topComments[i];
     if (
       opt_blocks &&
       (!comment.block_ ||
         topBlocks.indexOf(comment.block_.getRootBlock()) === -1 ||
         !comment.isVisible())
-    )
+    ) {
       continue;
+    }
     if (comment.setVisible) {
       if (!opt_blocks) {
         comment.setVisible(false);
@@ -2540,7 +2557,7 @@ Blockly.WorkspaceSvg.prototype.getOrderedTopBlockColumns_ = function (
   const cols = [];
   const TOLERANCE = 256;
 
-  for (i = 0; i < topBlocks.length; i++) {
+  for (let i = 0; i < topBlocks.length; i++) {
     const topBlock = topBlocks[i];
     const position = topBlock.getRelativeToSurfaceXY();
 
@@ -2570,7 +2587,7 @@ Blockly.WorkspaceSvg.prototype.getOrderedTopBlockColumns_ = function (
   cols.sort((a, b) => a.x - b.x);
 
   // Sort blocks in columns by y position
-  for (i = 0; i < cols.length; i++) {
+  for (let i = 0; i < cols.length; i++) {
     cols[i].blocks.sort(function (a, b) {
       return a.getRelativeToSurfaceXY().y - b.getRelativeToSurfaceXY().y;
     });
@@ -2585,7 +2602,7 @@ Blockly.WorkspaceSvg.prototype.getOrderedTopBlockColumns_ = function (
  * @private
  */
 Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
-  let i, usages;
+  let usages;
   if (this.options.readOnly || this.isFlyout) {
     return;
   }
@@ -2609,7 +2626,7 @@ Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
   if (this.options.collapse) {
     let hasCollapsedBlocks = false;
     let hasExpandedBlocks = false;
-    for (i = 0; i < topBlocks.length; i++) {
+    for (let i = 0; i < topBlocks.length; i++) {
       let block = topBlocks[i];
       while (block) {
         if (block.isCollapsed()) {
@@ -2641,7 +2658,7 @@ Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
   const deleteList = Blockly.WorkspaceSvg.buildDeleteList_(topBlocks);
   // Scratch-specific: don't count shadow blocks in delete count
   let deleteCount = 0;
-  for (i = 0; i < deleteList.length; i++) {
+  for (let i = 0; i < deleteList.length; i++) {
     if (!deleteList[i].isShadow()) {
       deleteCount++;
     }
@@ -2691,7 +2708,7 @@ Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
   // Option to delete all orphan blocks.
   // Count the number of blocks that are orphaned.
   let orphanCount = 0;
-  for (i = 0; i < allBlocks.length; i++) {
+  for (let i = 0; i < allBlocks.length; i++) {
     const b = allBlocks[i];
     if (!!b.outputConnection && !b.parentBlock_) {
       orphanCount++;
@@ -2708,7 +2725,7 @@ Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
   let unusedTableCount = 0;
 
   const vars = map.getVariablesOfType("");
-  for (i = 0; i < vars.length; i++) {
+  for (let i = 0; i < vars.length; i++) {
     if (vars[i].isLocal) {
       usages = map.getVariableUsesById(vars[i].getId());
       if (!usages || usages.length === 0) {
@@ -2718,7 +2735,7 @@ Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
   }
 
   const lists = map.getVariablesOfType(Blockly.LIST_VARIABLE_TYPE);
-  for (i = 0; i < lists.length; i++) {
+  for (let i = 0; i < lists.length; i++) {
     if (lists[i].isLocal) {
       usages = map.getVariableUsesById(lists[i].getId());
       if (!usages || usages.length === 0) {
@@ -2728,7 +2745,7 @@ Blockly.WorkspaceSvg.prototype.showContextMenu_ = function (e) {
   }
 
   const tables = map.getVariablesOfType(Blockly.TABLE_VARIABLE_TYPE);
-  for (i = 0; i < tables.length; i++) {
+  for (let i = 0; i < tables.length; i++) {
     if (tables[i].isLocal) {
       usages = map.getVariableUsesById(tables[i].getId());
       if (!usages || usages.length === 0) {
@@ -3512,7 +3529,3 @@ Blockly.WorkspaceSvg.prototype.getAudioManager = function () {
 Blockly.WorkspaceSvg.prototype.getGrid = function () {
   return this.grid_;
 };
-
-// Export symbols that would otherwise be renamed by Closure compiler.
-Blockly.WorkspaceSvg.prototype["setVisible"] =
-  Blockly.WorkspaceSvg.prototype.setVisible;

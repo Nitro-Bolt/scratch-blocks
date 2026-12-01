@@ -24,19 +24,16 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-goog.require("goog.testing.MockControl");
-
-var workspace;
-var mockControl_;
+let workspace;
+let mockControl_;
 
 function fieldVariableTestWithMocks_setUp() {
   workspace = new Blockly.Workspace();
-  mockControl_ = new goog.testing.MockControl();
+  mockControl_ = new MockControl();
 }
 
 function fieldVariableTestWithMocks_tearDown() {
-  mockControl_.$tearDown();
+  mockControl_.restoreAll();
   workspace.dispose();
 }
 
@@ -58,15 +55,15 @@ function fieldVariable_createAndInitField(workspace) {
   return fieldVariable;
 }
 
-function test_fieldVariable_Constructor() {
+test("fieldVariable_Constructor", () => {
   workspace = new Blockly.Workspace();
   const fieldVariable = new Blockly.FieldVariable("name1");
   // The field does not have a variable until after init() is called.
-  assertEquals("", fieldVariable.getText());
+  assert.strictEqual(fieldVariable.getText(), "");
   workspace.dispose();
-}
+});
 
-function test_fieldVariable_setValueMatchId() {
+test("fieldVariable_setValueMatchId", () => {
   // Expect the fieldVariable value to be set to variable name
   fieldVariableTestWithMocks_setUp();
   workspace.createVariable("name2", null, "id2");
@@ -84,12 +81,12 @@ function test_fieldVariable_setValueMatchId() {
   setUpMockMethod(mockControl_, Blockly.Events, "fire", [event], null);
 
   fieldVariable.setValue("id2");
-  assertEquals("name2", fieldVariable.getText());
-  assertEquals("id2", fieldVariable.getValue());
+  assert.strictEqual(fieldVariable.getText(), "name2");
+  assert.strictEqual(fieldVariable.getValue(), "id2");
   fieldVariableTestWithMocks_tearDown();
-}
+});
 
-function test_fieldVariable_setValueNoVariable() {
+test("fieldVariable_setValueNoVariable", () => {
   fieldVariableTestWithMocks_setUp();
 
   const fieldVariable = fieldVariable_createAndInitField(workspace);
@@ -101,15 +98,15 @@ function test_fieldVariable_setValueNoVariable() {
   try {
     fieldVariable.setValue("id1");
     // Calling setValue with a variable that doesn't exist throws an error.
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   } finally {
     fieldVariableTestWithMocks_tearDown();
   }
-}
+});
 
-function test_fieldVariable_dropdownCreateVariablesExist() {
+test("fieldVariable_dropdownCreateVariablesExist", () => {
   // Expect that the dropdown options will contain the variables that exist.
   workspace = new Blockly.Workspace();
   workspace.createVariable("name1", "", "id1");
@@ -120,14 +117,14 @@ function test_fieldVariable_dropdownCreateVariablesExist() {
   const result_options =
     Blockly.FieldVariable.dropdownCreate.call(fieldVariable);
 
-  assertEquals(result_options.length, 3);
+  assert.strictEqual(3, result_options.length);
   isEqualArrays(result_options[0], ["name1", "id1"]);
   isEqualArrays(result_options[1], ["name2", "id2"]);
 
   workspace.dispose();
-}
+});
 
-function test_fieldVariable_setValueNull() {
+test("fieldVariable_setValueNull", () => {
   // This should no longer create a variable for the selected option.
   fieldVariableTestWithMocks_setUp();
   setUpMockMethod(mockControl_, Blockly.utils, "genUid", null, ["id1", null]);
@@ -135,15 +132,15 @@ function test_fieldVariable_setValueNull() {
   const fieldVariable = fieldVariable_createAndInitField(workspace);
   try {
     fieldVariable.setValue(null);
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   } finally {
     fieldVariableTestWithMocks_tearDown();
   }
-}
+});
 
-function test_fieldVariable_getVariableTypes_undefinedVariableTypes() {
+test("fieldVariable_getVariableTypes_undefinedVariableTypes", () => {
   // Expect that since variableTypes is undefined, only type empty string
   // will be returned (regardless of what types are available on the workspace).
   workspace = new Blockly.Workspace();
@@ -154,9 +151,9 @@ function test_fieldVariable_getVariableTypes_undefinedVariableTypes() {
   const resultTypes = fieldVariable.getVariableTypes_();
   isEqualArrays(resultTypes, [""]);
   workspace.dispose();
-}
+});
 
-function test_fieldVariable_getVariableTypes_givenVariableTypes() {
+test("fieldVariable_getVariableTypes_givenVariableTypes", () => {
   // Expect that since variableTypes is defined, it will be the return value,
   // regardless of what types are available on the workspace.
   workspace = new Blockly.Workspace();
@@ -170,9 +167,9 @@ function test_fieldVariable_getVariableTypes_givenVariableTypes() {
   const resultTypes = fieldVariable.getVariableTypes_();
   isEqualArrays(resultTypes, ["type1", "type2"]);
   workspace.dispose();
-}
+});
 
-function test_fieldVariable_getVariableTypes_nullVariableTypes() {
+test("fieldVariable_getVariableTypes_nullVariableTypes", () => {
   // Expect all variable types to be returned.
   // The variable does not need to be initialized to do this--it just needs a
   // pointer to the workspace.
@@ -189,9 +186,9 @@ function test_fieldVariable_getVariableTypes_nullVariableTypes() {
   // The empty string is always one of the options.
   isEqualArrays(resultTypes, ["type1", "type2", ""]);
   workspace.dispose();
-}
+});
 
-function test_fieldVariable_getVariableTypes_emptyListVariableTypes() {
+test("fieldVariable_getVariableTypes_emptyListVariableTypes", () => {
   // Expect an error to be thrown.
   workspace = new Blockly.Workspace();
   workspace.createVariable("name1", "type1");
@@ -204,10 +201,10 @@ function test_fieldVariable_getVariableTypes_emptyListVariableTypes() {
 
   try {
     fieldVariable.getVariableTypes_();
-    fail();
+    assert.fail();
   } catch (e) {
     //expected
   } finally {
     workspace.dispose();
   }
-}
+});

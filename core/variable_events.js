@@ -22,18 +22,13 @@
  * @fileoverview Classes for all types of variable events.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.Events.VarBase");
-goog.provide("Blockly.Events.VarCreate");
-goog.provide("Blockly.Events.VarDelete");
-goog.provide("Blockly.Events.VarRename");
-goog.provide("Blockly.Events.VarUpdate");
-
-goog.require("Blockly.Events");
-goog.require("Blockly.Events.Abstract");
-
-goog.require("goog.math.Coordinate");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./events.js";
+import "./events_abstract.js";
+import "../closure-library/closure/goog/array/array.js";
+import "../closure-library/closure/goog/math/coordinate.js";
 
 /**
  * Abstract class for a variable event.

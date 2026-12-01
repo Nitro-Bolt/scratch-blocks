@@ -24,14 +24,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.Events.GroupBase");
-goog.provide("Blockly.Events.GroupChange");
-goog.provide("Blockly.Events.GroupDragOutside");
-goog.provide("Blockly.Events.GroupEndDrag");
-
-goog.require("Blockly.Events");
-goog.require("Blockly.Events.Abstract");
-goog.require("Blockly.Xml");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * Shared workspace and script-group identity for group events.

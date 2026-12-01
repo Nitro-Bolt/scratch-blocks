@@ -24,11 +24,11 @@
  */
 "use strict";
 
-function test_extension() {
+test("extension", () => {
   const workspace = new Blockly.Workspace();
   let block;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["extensions_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["extensions_test"]);
 
     let numCallsToBefore = 0;
     let numCallsToAfter = 0;
@@ -53,17 +53,17 @@ function test_extension() {
       this.extendedWithAfter = true;
     });
 
-    assert(goog.isFunction(Blockly.Extensions.ALL_["extensions_test_before"]));
-    assert(goog.isFunction(Blockly.Extensions.ALL_["extensions_test_after"]));
-    assertEquals(0, numCallsToBefore);
-    assertEquals(0, numCallsToAfter);
+    assert.isFunction(Blockly.Extensions.ALL_["extensions_test_before"]);
+    assert.isFunction(Blockly.Extensions.ALL_["extensions_test_after"]);
+    assert.strictEqual(numCallsToBefore, 0);
+    assert.strictEqual(numCallsToAfter, 0);
 
     block = new Blockly.Block(workspace, "extension_test_block");
 
-    assertEquals(1, numCallsToBefore);
-    assertEquals(1, numCallsToAfter);
-    assert(block.extendedWithBefore);
-    assert(block.extendedWithAfter);
+    assert.strictEqual(numCallsToBefore, 1);
+    assert.strictEqual(numCallsToAfter, 1);
+    assert.isTrue(block.extendedWithBefore);
+    assert.isTrue(block.extendedWithAfter);
   } finally {
     block && block.dispose();
     workspace.dispose();
@@ -72,14 +72,14 @@ function test_extension() {
     delete Blockly.Extensions.ALL_["extensions_test_after"];
     delete Blockly.Blocks["extension_test_block"];
   }
-}
+});
 
-function test_extension_missing() {
+test("extension_missing", () => {
   const workspace = new Blockly.Workspace();
   let block;
   let exceptionWasThrown = false;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["missing_extension"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["missing_extension"]);
     Blockly.defineBlocksWithJsonArray([
       {
         type: "missing_extension_block",
@@ -97,13 +97,13 @@ function test_extension_missing() {
     workspace.dispose();
     delete Blockly.Blocks["missing_extension_block"];
   }
-  assert(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_extension_not_a_function() {
-  var exceptionWasThrown = false;
+test("extension_not_a_function", () => {
+  let exceptionWasThrown = false;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["extension_just_a_string"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["extension_just_a_string"]);
     Blockly.Extensions.register(
       "extension_just_a_string",
       "extension_just_a_string"
@@ -114,11 +114,11 @@ function test_extension_not_a_function() {
   } finally {
     delete Blockly.Extensions.ALL_["extension_just_a_string"];
   }
-  assert(exceptionWasThrown);
+  assert.isTrue(exceptionWasThrown);
 
-  var exceptionWasThrown = false;
+  exceptionWasThrown = false;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["extension_is_null"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["extension_is_null"]);
     Blockly.Extensions.register("extension_is_null", null);
   } catch (e) {
     // Expected.
@@ -126,11 +126,11 @@ function test_extension_not_a_function() {
   } finally {
     delete Blockly.Extensions.ALL_["extension_is_null"];
   }
-  assert(exceptionWasThrown);
+  assert.isTrue(exceptionWasThrown);
 
-  var exceptionWasThrown = false;
+  exceptionWasThrown = false;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["extension_is_undefined"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["extension_is_undefined"]);
     Blockly.Extensions.register("extension_is_undefined");
   } catch (e) {
     // Expected.
@@ -138,10 +138,10 @@ function test_extension_not_a_function() {
   } finally {
     delete Blockly.Extensions.ALL_["extension_is_undefined"];
   }
-  assert(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_parent_tooltip_when_inline() {
+test("parent_tooltip_when_inline", () => {
   const defaultTooltip = "defaultTooltip";
   const parentTooltip = "parentTooltip";
 
@@ -172,29 +172,29 @@ function test_parent_tooltip_when_inline() {
     block = new Blockly.Block(workspace, "test_parent_tooltip_when_inline");
 
     // Tooltip is dynamic after extension initialization.
-    assert(goog.isFunction(block.tooltip));
-    assertEquals(block.tooltip(), defaultTooltip);
+    assert.isFunction(block.tooltip);
+    assert.strictEqual(defaultTooltip, block.tooltip());
 
     // Tooltip is normal before connected to parent.
     const parent = new Blockly.Block(workspace, "test_parent");
     // Inputs default to inline in scratch-blocks.
     parent.setInputsInline(false);
-    assertEquals(parent.tooltip, parentTooltip);
-    assertFalse(!!parent.inputsInline);
+    assert.strictEqual(parentTooltip, parent.tooltip);
+    assert.isFalse(!!parent.inputsInline);
 
     // Tooltip is normal when parent is not inline.
     parent.getInput("INPUT").connection.connect(block.outputConnection);
-    assertEquals(block.getParent(), parent);
-    assertEquals(block.tooltip(), defaultTooltip);
+    assert.strictEqual(parent, block.getParent());
+    assert.strictEqual(defaultTooltip, block.tooltip());
 
     // Tooltip is parent's when parent is inline.
     parent.setInputsInline(true);
-    assertEquals(block.tooltip(), parentTooltip);
+    assert.strictEqual(parentTooltip, block.tooltip());
 
     // Tooltip revert when disconnected.
     parent.getInput("INPUT").connection.disconnect();
-    assert(!block.getParent());
-    assertEquals(block.tooltip(), defaultTooltip);
+    assert.isTrue(!block.getParent());
+    assert.strictEqual(defaultTooltip, block.tooltip());
   } finally {
     block && block.dispose();
     workspace.dispose();
@@ -202,9 +202,9 @@ function test_parent_tooltip_when_inline() {
     delete Blockly.Blocks["test_parent_tooltip_when_inline"];
     delete Blockly.Blocks["test_parent"];
   }
-}
+});
 
-function test_mixin_extension() {
+test("mixin_extension", () => {
   const TEST_MIXIN = {
     field: "FIELD",
     method: function () {
@@ -215,11 +215,11 @@ function test_mixin_extension() {
   const workspace = new Blockly.Workspace();
   let block;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["mixin_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["mixin_test"]);
 
     // Extension defined before the block type is defined.
     Blockly.Extensions.registerMixin("mixin_test", TEST_MIXIN);
-    assert(goog.isFunction(Blockly.Extensions.ALL_["mixin_test"]));
+    assert.isFunction(Blockly.Extensions.ALL_["mixin_test"]);
 
     Blockly.defineBlocksWithJsonArray([
       {
@@ -231,8 +231,8 @@ function test_mixin_extension() {
 
     block = new Blockly.Block(workspace, "test_block_mixin");
 
-    assertEquals(TEST_MIXIN.field, block.field);
-    assertEquals(TEST_MIXIN.method, block.method);
+    assert.strictEqual(block.field, TEST_MIXIN.field);
+    assert.strictEqual(block.method, TEST_MIXIN.method);
   } finally {
     block && block.dispose();
     workspace.dispose();
@@ -240,9 +240,9 @@ function test_mixin_extension() {
     delete Blockly.Extensions.ALL_["mixin_test"];
     delete Blockly.Blocks["test_block_mixin"];
   }
-}
+});
 
-function test_bad_mixin_overwrites_local_value() {
+test("bad_mixin_overwrites_local_value", () => {
   const TEST_MIXIN_BAD_INPUTLIST = {
     inputList: "bad inputList", // Defined in constructor
   };
@@ -250,14 +250,14 @@ function test_bad_mixin_overwrites_local_value() {
   const workspace = new Blockly.Workspace();
   let block;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["mixin_bad_inputList"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["mixin_bad_inputList"]);
 
     // Extension defined before the block type is defined.
     Blockly.Extensions.registerMixin(
       "mixin_bad_inputList",
       TEST_MIXIN_BAD_INPUTLIST
     );
-    assert(goog.isFunction(Blockly.Extensions.ALL_["mixin_bad_inputList"]));
+    assert.isFunction(Blockly.Extensions.ALL_["mixin_bad_inputList"]);
 
     Blockly.defineBlocksWithJsonArray([
       {
@@ -271,10 +271,10 @@ function test_bad_mixin_overwrites_local_value() {
       block = new Blockly.Block(workspace, "test_block_bad_inputList");
     } catch (e) {
       // Expected Error
-      assert(e.message.indexOf("inputList") >= 0); // Reference the conflict
+      assert.isTrue(e.message.indexOf("inputList") >= 0); // Reference the conflict
       return;
     }
-    fail("Expected error when constructing block");
+    assert.fail("Expected error when constructing block");
   } finally {
     block && block.dispose();
     workspace.dispose();
@@ -282,9 +282,9 @@ function test_bad_mixin_overwrites_local_value() {
     delete Blockly.Extensions.ALL_["mixin_bad_inputList"];
     delete Blockly.Blocks["test_block_bad_inputList"];
   }
-}
+});
 
-function test_bad_mixin_overwrites_prototype() {
+test("bad_mixin_overwrites_prototype", () => {
   const TEST_MIXIN_BAD_COLOUR = {
     colour_: "bad colour_", // Defined on prototype
   };
@@ -292,14 +292,14 @@ function test_bad_mixin_overwrites_prototype() {
   const workspace = new Blockly.Workspace();
   let block;
   try {
-    assertUndefined(Blockly.Extensions.ALL_["mixin_bad_colour_"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["mixin_bad_colour_"]);
 
     // Extension defined before the block type is defined.
     Blockly.Extensions.registerMixin(
       "mixin_bad_colour_",
       TEST_MIXIN_BAD_COLOUR
     );
-    assert(goog.isFunction(Blockly.Extensions.ALL_["mixin_bad_colour_"]));
+    assert.isFunction(Blockly.Extensions.ALL_["mixin_bad_colour_"]);
 
     Blockly.defineBlocksWithJsonArray([
       {
@@ -313,10 +313,10 @@ function test_bad_mixin_overwrites_prototype() {
       block = new Blockly.Block(workspace, "test_block_bad_colour");
     } catch (e) {
       // Expected Error
-      assert(e.message.indexOf("colour_") >= 0); // Reference the conflict
+      assert.isTrue(e.message.indexOf("colour_") >= 0); // Reference the conflict
       return;
     }
-    fail("Expected error when constructing block");
+    assert.fail("Expected error when constructing block");
   } finally {
     block && block.dispose();
     workspace.dispose();
@@ -324,9 +324,9 @@ function test_bad_mixin_overwrites_prototype() {
     delete Blockly.Extensions.ALL_["mixin_bad_colour_"];
     delete Blockly.Blocks["test_block_bad_colour"];
   }
-}
+});
 
-function test_mutator_mixin() {
+test("mutator_mixin", () => {
   const workspace = new Blockly.Workspace();
   let block;
 
@@ -360,10 +360,10 @@ function test_mutator_mixin() {
     block = new Blockly.Block(workspace, "mutator_test_block");
 
     // Make sure all of the functions were installed correctly.
-    assertEquals(block.domToMutation(), "domToMutationFn");
-    assertEquals(block.mutationToDom(), "mutationToDomFn");
-    assertEquals(block.compose(), "composeFn");
-    assertEquals(block.decompose(), "decomposeFn");
+    assert.strictEqual("domToMutationFn", block.domToMutation());
+    assert.strictEqual("mutationToDomFn", block.mutationToDom());
+    assert.strictEqual("composeFn", block.compose());
+    assert.strictEqual("decomposeFn", block.decompose());
   } finally {
     if (block) {
       block.dispose();
@@ -372,9 +372,9 @@ function test_mutator_mixin() {
     Blockly.Events.enable();
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-}
+});
 
-function test_mutator_mixin_no_dialog() {
+test("mutator_mixin_no_dialog", () => {
   const workspace = new Blockly.Workspace();
   let block;
 
@@ -390,7 +390,7 @@ function test_mutator_mixin_no_dialog() {
     // Events code calls mutationToDom and expects it to give back a meaningful
     // value.
     Blockly.Events.disable();
-    assertUndefined(Blockly.Extensions.ALL_["mutator_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["mutator_test"]);
     Blockly.Extensions.registerMutator("mutator_test", {
       domToMutation: function () {
         return "domToMutationFn";
@@ -403,10 +403,10 @@ function test_mutator_mixin_no_dialog() {
     block = new Blockly.Block(workspace, "mutator_test_block");
 
     // Make sure all of the functions were installed correctly.
-    assertEquals(block.domToMutation(), "domToMutationFn");
-    assertEquals(block.mutationToDom(), "mutationToDomFn");
-    assertFalse(block.hasOwnProperty("compose"));
-    assertFalse(block.hasOwnProperty("decompose"));
+    assert.strictEqual("domToMutationFn", block.domToMutation());
+    assert.strictEqual("mutationToDomFn", block.mutationToDom());
+    assert.isFalse(block.hasOwnProperty("compose"));
+    assert.isFalse(block.hasOwnProperty("decompose"));
   } finally {
     if (block) {
       block.dispose();
@@ -415,10 +415,10 @@ function test_mutator_mixin_no_dialog() {
     Blockly.Events.enable();
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-}
+});
 
 // Explicitly check all four things that could be missing.
-function test_mutator_mixin_no_decompose_fails() {
+test("mutator_mixin_no_decompose_fails", () => {
   let exceptionWasThrown = false;
   try {
     Blockly.Extensions.registerMutator("mutator_test", {
@@ -438,10 +438,10 @@ function test_mutator_mixin_no_decompose_fails() {
   } finally {
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_mutator_mixin_no_compose_fails() {
+test("mutator_mixin_no_compose_fails", () => {
   let exceptionWasThrown = false;
   try {
     Blockly.Extensions.registerMutator("mutator_test", {
@@ -461,10 +461,10 @@ function test_mutator_mixin_no_compose_fails() {
   } finally {
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_mutator_mixin_no_domToMutation_fails() {
+test("mutator_mixin_no_domToMutation_fails", () => {
   let exceptionWasThrown = false;
   try {
     Blockly.Extensions.registerMutator("mutator_test", {
@@ -484,10 +484,10 @@ function test_mutator_mixin_no_domToMutation_fails() {
   } finally {
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_mutator_mixin_no_mutationToDom_fails() {
+test("mutator_mixin_no_mutationToDom_fails", () => {
   let exceptionWasThrown = false;
   try {
     Blockly.Extensions.registerMutator("mutator_test", {
@@ -507,10 +507,10 @@ function test_mutator_mixin_no_mutationToDom_fails() {
   } finally {
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_use_mutator_as_extension_fails() {
+test("use_mutator_as_extension_fails", () => {
   const workspace = new Blockly.Workspace();
   let block;
   let exceptionWasThrown = false;
@@ -525,7 +525,7 @@ function test_use_mutator_as_extension_fails() {
     ]);
 
     Blockly.Events.disable();
-    assertUndefined(Blockly.Extensions.ALL_["mutator_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["mutator_test"]);
     Blockly.Extensions.registerMutator("mutator_test", {
       domToMutation: function () {
         return "domToMutationFn";
@@ -542,7 +542,7 @@ function test_use_mutator_as_extension_fails() {
     // Expected
     exceptionWasThrown = true;
     // Should have failed on apply, not on register.
-    assertNotNull(Blockly.Extensions.ALL_["mutator_test"]);
+    assert.isNotNull(Blockly.Extensions.ALL_["mutator_test"]);
   } finally {
     if (block) {
       block.dispose();
@@ -551,10 +551,10 @@ function test_use_mutator_as_extension_fails() {
     Blockly.Events.enable();
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_use_mutator_mixin_as_extension_fails() {
+test("use_mutator_mixin_as_extension_fails", () => {
   const workspace = new Blockly.Workspace();
   let block;
   let exceptionWasThrown = false;
@@ -571,7 +571,7 @@ function test_use_mutator_mixin_as_extension_fails() {
     // Events code calls mutationToDom and expects it to give back a meaningful
     // value.
     Blockly.Events.disable();
-    assertUndefined(Blockly.Extensions.ALL_["mutator_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["mutator_test"]);
     Blockly.Extensions.registerMixin("mutator_test", {
       domToMutation: function () {
         return "domToMutationFn";
@@ -586,7 +586,7 @@ function test_use_mutator_mixin_as_extension_fails() {
     // Expected
     exceptionWasThrown = true;
     // Should have failed on apply, not on register.
-    assertNotNull(Blockly.Extensions.ALL_["mutator_test"]);
+    assert.isNotNull(Blockly.Extensions.ALL_["mutator_test"]);
   } finally {
     if (block) {
       block.dispose();
@@ -595,10 +595,10 @@ function test_use_mutator_mixin_as_extension_fails() {
     Blockly.Events.enable();
     delete Blockly.Extensions.ALL_["mutator_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_use_extension_as_mutator_fails() {
+test("use_extension_as_mutator_fails", () => {
   const workspace = new Blockly.Workspace();
   let block;
   let exceptionWasThrown = false;
@@ -615,7 +615,7 @@ function test_use_extension_as_mutator_fails() {
     // Events code calls mutationToDom and expects it to give back a meaningful
     // value.
     Blockly.Events.disable();
-    assertUndefined(Blockly.Extensions.ALL_["extensions_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["extensions_test"]);
     Blockly.Extensions.register("extensions_test", function () {
       return "extensions_test_fn";
     });
@@ -625,7 +625,7 @@ function test_use_extension_as_mutator_fails() {
     // Expected
     exceptionWasThrown = true;
     // Should have failed on apply, not on register.
-    assertNotNull(Blockly.Extensions.ALL_["extensions_test"]);
+    assert.isNotNull(Blockly.Extensions.ALL_["extensions_test"]);
   } finally {
     if (block) {
       block.dispose();
@@ -634,10 +634,10 @@ function test_use_extension_as_mutator_fails() {
     Blockly.Events.enable();
     delete Blockly.Extensions.ALL_["extensions_test"];
   }
-  assertTrue(exceptionWasThrown);
-}
+  assert.isTrue(exceptionWasThrown);
+});
 
-function test_mutator_mixin_plus_function() {
+test("mutator_mixin_plus_function", () => {
   const workspace = new Blockly.Workspace();
   let block;
   let fnWasCalled = false;
@@ -652,7 +652,7 @@ function test_mutator_mixin_plus_function() {
     ]);
 
     Blockly.Events.disable();
-    assertUndefined(Blockly.Extensions.ALL_["extensions_test"]);
+    assert.isUndefined(Blockly.Extensions.ALL_["extensions_test"]);
     Blockly.Extensions.registerMutator(
       "extensions_test",
       {
@@ -679,5 +679,5 @@ function test_mutator_mixin_plus_function() {
     Blockly.Events.enable();
     delete Blockly.Extensions.ALL_["extensions_test"];
   }
-  assertTrue(fnWasCalled);
-}
+  assert.isTrue(fnWasCalled);
+});

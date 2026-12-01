@@ -22,20 +22,20 @@
  * @fileoverview Functions for injecting Blockly into a web page.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.inject");
-
-goog.require("Blockly.BlockDragSurfaceSvg");
-goog.require("Blockly.Css");
-goog.require("Blockly.constants");
-goog.require("Blockly.DropDownDiv");
-goog.require("Blockly.Grid");
-goog.require("Blockly.Options");
-goog.require("Blockly.WorkspaceSvg");
-goog.require("Blockly.WorkspaceDragSurfaceSvg");
-goog.require("goog.dom");
-goog.require("goog.ui.Component");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block_drag_surface.js";
+import "./css.js";
+import "./constants.js";
+import "./dropdowndiv.js";
+import "./grid.js";
+import "./options.js";
+import "./workspace_svg.js";
+import "./workspace_drag_surface_svg.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/ui/component.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
 /**
  * Inject a Blockly editor into the specified container element (usually a div).
@@ -344,7 +344,7 @@ Blockly.createMainWorkspace_ = function (
 
   if (!options.readOnly && !options.hasScrollbars) {
     const workspaceChanged = function () {
-      let b, block;
+      let block;
       if (!mainWorkspace.isDragging()) {
         const metrics = mainWorkspace.getMetrics();
         const edgeLeft = metrics.viewLeft + metrics.absoluteLeft;
@@ -360,7 +360,7 @@ Blockly.createMainWorkspace_ = function (
           // One or more blocks may be out of bounds.  Bump them back in.
           const MARGIN = 25;
           const blocks = mainWorkspace.getTopBlocks(false);
-          for (b = 0; (block = blocks[b]); b++) {
+          for (let b = 0; (block = blocks[b]); b++) {
             const blockXY = block.getRelativeToSurfaceXY();
             const blockHW = block.getHeightWidth();
             // Bump any block that's above the top back inside.

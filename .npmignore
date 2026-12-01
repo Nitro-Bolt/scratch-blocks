@@ -1,24 +1,13 @@
-# Development files
-/.circleci
-.eslintrc
+# Development-only files
 /.editorconfig
-/.eslintignore
-/.gitattributes
-/.github
-/.tx
-/tests
+/.github/
+/.vscode/
+/tests/
+/eslint.config.mjs
 /webpack.config.js
 
-# Project metadata
-.settings
-.project
-*.komodoproject
-/nbproject/private/
-
-/accessible/*
-
-# Build created files
-/gh-pages
-
-# Exclude already built packages from testing with npm pack
-/scratch-blocks-*.{tar,tgz}
+# Local output and package archives
+/dist/
+/node_modules/
+/scratch-blocks-*.tar
+/scratch-blocks-*.tgz

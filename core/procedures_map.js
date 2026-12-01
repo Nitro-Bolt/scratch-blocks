@@ -24,13 +24,12 @@
  */
 "use strict";
 
+import Blockly from "./blockly_namespace.js";
+
 /**
  * @name Blockly.ProceduresMap
  * @namespace
  **/
-goog.provide("Blockly.ProceduresMap");
-
-goog.require("Blockly.Xml");
 
 /**
  * Map of globally scoped procedure mutations, keyed by proccode.

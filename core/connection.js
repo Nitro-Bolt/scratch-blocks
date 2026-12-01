@@ -22,13 +22,12 @@
  * @fileoverview Components for creating connections between blocks.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Connection");
-
-goog.require("Blockly.Events.BlockMove");
-
-goog.require("goog.asserts");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block_events.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
+import "../closure-library/closure/goog/dom/dom.js";
 
 /**
  * Class for a connection between blocks.
@@ -381,7 +380,9 @@ Blockly.Connection.prototype.canConnectWithReason_ = function (target) {
  */
 Blockly.Connection.prototype.isAllowedByDualBlockMode_ = function () {
   const block = this.sourceBlock_;
-  if (!block.isDualBlock()) return true;
+  if (typeof block.isDualBlock !== "function" || !block.isDualBlock()) {
+    return true;
+  }
   const mode = block.getDualBlockMode();
   if (this == block.outputConnection) return mode !== "stack";
   if (this == block.previousConnection || this == block.nextConnection) {

@@ -22,14 +22,11 @@
  * @fileoverview Object representing a map of variables and their types.
  * @author marisaleung@google.com (Marisa Leung)
  */
-"use strict";
 
-goog.provide("Blockly.VariableMap");
-
-goog.require("Blockly.Events.VarDelete");
-goog.require("Blockly.Events.VarRename");
-goog.require("Blockly.Events.VarUpdate");
-goog.require("Blockly.VariableModel");
+import Blockly from "./blockly_namespace.js";
+import goog from "../closure-library/closure/goog/base.js";
+import "./variable_events.js";
+import "./variable_model.js";
 
 /**
  * Class for a variable map.  This contains a dictionary data structure with
@@ -327,9 +324,9 @@ Blockly.VariableMap.prototype.createVariable = function (
  * @param {Blockly.VariableModel} variable Variable to delete.
  */
 Blockly.VariableMap.prototype.deleteVariable = function (variable) {
-  let i, tempVar;
+  let tempVar;
   const variableList = this.variableMap_[variable.type];
-  for (i = 0; (tempVar = variableList[i]); i++) {
+  for (let i = 0; (tempVar = variableList[i]); i++) {
     if (tempVar.getId() == variable.getId()) {
       variableList.splice(i, 1);
       Blockly.Events.fire(new Blockly.Events.VarDelete(variable));
@@ -344,13 +341,13 @@ Blockly.VariableMap.prototype.deleteVariable = function (variable) {
  * @param {string} id ID of variable to delete.
  */
 Blockly.VariableMap.prototype.deleteVariableById = function (id) {
-  let i, block;
+  let block;
   const variable = this.getVariableById(id);
   if (variable) {
     // Check whether this variable is a function parameter before deleting.
     const variableName = variable.name;
     const uses = this.getVariableUsesById(id);
-    for (i = 0; (block = uses[i]); i++) {
+    for (let i = 0; (block = uses[i]); i++) {
       if (
         block.type == Blockly.PROCEDURES_DEFINITION_BLOCK_TYPE ||
         block.type == "procedures_defreturn"
@@ -458,11 +455,11 @@ Blockly.VariableMap.prototype.replaceVariableById = function (oldId, newId) {
  *     it was not found.
  */
 Blockly.VariableMap.prototype.getVariable = function (name, opt_type) {
-  let j, variable;
+  let variable;
   const type = opt_type || "";
   const list = this.variableMap_[type];
   if (list) {
-    for (j = 0; (variable = list[j]); j++) {
+    for (let j = 0; (variable = list[j]); j++) {
       if (variable.name == name) {
         return variable;
       }
@@ -478,11 +475,11 @@ Blockly.VariableMap.prototype.getVariable = function (name, opt_type) {
  * @return {?Blockly.VariableModel} The variable with the given id.
  */
 Blockly.VariableMap.prototype.getVariableById = function (id) {
-  let j, variable;
+  let variable;
   const keys = Object.keys(this.variableMap_);
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
-    for (j = 0; (variable = this.variableMap_[key][j]); j++) {
+    for (let j = 0; (variable = this.variableMap_[key][j]); j++) {
       if (variable.getId() == id) {
         return variable;
       }

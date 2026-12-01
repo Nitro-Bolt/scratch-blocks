@@ -22,20 +22,22 @@
  * @fileoverview Utility functions for handling procedures.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
 /**
  * @name Blockly.Procedures
  * @namespace
  **/
-goog.provide("Blockly.Procedures");
 
-goog.require("Blockly.Blocks");
-goog.require("Blockly.constants");
-goog.require("Blockly.Events.BlockChange");
-goog.require("Blockly.Field");
-goog.require("Blockly.Names");
-goog.require("Blockly.Workspace");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./blocks.js";
+import "./constants.js";
+import "./block_events.js";
+import "./field.js";
+import "./names.js";
+import "./workspace.js";
+
+Blockly.Procedures = Blockly.Procedures || {};
 
 /**
  * Constant to separate procedure names from variables and generated functions
@@ -317,8 +319,9 @@ Blockly.Procedures.hasProcedureLayoutConflict_ = function (
 
     const targetBlocks = target.blocks._blocks;
     for (const blockId in targetBlocks) {
-      if (!Object.prototype.hasOwnProperty.call(targetBlocks, blockId))
+      if (!Object.prototype.hasOwnProperty.call(targetBlocks, blockId)) {
         continue;
+      }
       if (opt_blockToIgnore && blockId === opt_blockToIgnore.id) continue;
       const targetBlock = targetBlocks[blockId];
       if (
@@ -447,7 +450,7 @@ Blockly.Procedures.addProcedureGroup_ = function (
     // </block>
     const block = goog.dom.createDom("block");
     block.setAttribute("type", "procedures_call");
-    block.setAttribute("gap", i === mutations.length - 1 ? 24 : 8);
+    block.setAttribute("gap", 12);
     block.appendChild(mutation);
     xmlList.push(block);
   }
@@ -490,12 +493,12 @@ Blockly.Procedures.getCallers = function (
   definitionRoot,
   allowRecursive
 ) {
-  let i, block;
+  let block;
   const allBlocks = [];
   const topBlocks = ws.getTopBlocks();
 
   // Start by deciding which stacks to investigate.
-  for (i = 0; i < topBlocks.length; i++) {
+  for (let i = 0; i < topBlocks.length; i++) {
     block = topBlocks[i];
     if (block.id == definitionRoot.id && !allowRecursive) {
       continue;
@@ -504,7 +507,7 @@ Blockly.Procedures.getCallers = function (
   }
 
   const callers = [];
-  for (i = 0; i < allBlocks.length; i++) {
+  for (let i = 0; i < allBlocks.length; i++) {
     block = allBlocks[i];
     if (block.type == Blockly.PROCEDURES_CALL_BLOCK_TYPE) {
       const procCode = block.getProcCode();
@@ -524,7 +527,7 @@ Blockly.Procedures.getCallers = function (
  * @package
  */
 Blockly.Procedures.mutateCallersAndPrototype = function (name, ws, mutation) {
-  let i, caller;
+  let caller;
   const defineBlock = Blockly.Procedures.getDefineBlock(name, ws);
   const prototypeBlock = Blockly.Procedures.getPrototypeBlock(name, ws);
   if (defineBlock && prototypeBlock) {
@@ -536,7 +539,7 @@ Blockly.Procedures.mutateCallersAndPrototype = function (name, ws, mutation) {
     );
     callers.push(prototypeBlock);
     Blockly.Events.setGroup(true);
-    for (i = 0; (caller = callers[i]); i++) {
+    for (let i = 0; (caller = callers[i]); i++) {
       const oldMutationDom = caller.mutationToDom();
       const mutationToReplaceWith = mutation.cloneNode(false);
       if ((mutation.getAttribute("output") || "auto") === "auto") {

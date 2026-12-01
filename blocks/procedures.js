@@ -23,12 +23,11 @@
  */
 "use strict";
 
-goog.provide("Blockly.ScratchBlocks.ProcedureUtils");
+import Blockly from "../core/blockly_namespace.js";
+import goog from "../closure-library/closure/goog/base.js";
 
-goog.require("Blockly.Blocks");
-goog.require("Blockly.Colours");
-goog.require("Blockly.constants");
-goog.require("Blockly.ScratchBlocks.Extensions");
+Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
+Blockly.ScratchBlocks.ProcedureUtils = {};
 
 /**
  * Remove structured values which FieldDropdown would interpret as image descriptors.
@@ -340,10 +339,10 @@ Blockly.ScratchBlocks.ProcedureUtils.updateDisplay_ = function () {
  * @this Blockly.Block
  */
 Blockly.ScratchBlocks.ProcedureUtils.disconnectOldBlocks_ = function () {
-  let i, input;
+  let input;
   // Remove old stuff
   const connectionMap = {};
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.connection) {
       const target = input.connection.targetBlock();
       const saveInfo = {
@@ -371,10 +370,10 @@ Blockly.ScratchBlocks.ProcedureUtils.disconnectOldBlocks_ = function () {
  * @this Blockly.Block
  */
 Blockly.ScratchBlocks.ProcedureUtils.removeAllInputs_ = function () {
-  let i, input;
+  let input;
   // Delete inputs directly instead of with block.removeInput to avoid splicing
   // out of the input list at every index.
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     input.dispose();
   }
   this.inputList = [];
@@ -391,7 +390,7 @@ Blockly.ScratchBlocks.ProcedureUtils.removeAllInputs_ = function () {
 Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function (
   connectionMap
 ) {
-  let i, component, labelText, input, dropdownOptions;
+  let component, labelText, input, dropdownOptions;
   // Split the proc into components, by arguments and the internal %l label
   // delimiter (ignoring escaped percent signs). The delimiter keeps adjacent
   // labels separate while inputs are being rearranged in the declaration UI.
@@ -403,10 +402,12 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function (
   let argumentCount = 0;
   let dropdownCount = 0;
   let hasAnyField = false;
-  for (i = 0; (component = procComponents[i]); i++) {
+  for (let i = 0; (component = procComponents[i]); i++) {
     if (component.substring(0, 1) == "%" && component.substring(1, 2) != "l") {
       const argumentType = component.substring(1, 2);
-      if (!["n", "b", "d", "o", "a", "s", "c", "m", "r"].includes(argumentType)) {
+      if (
+        !["n", "b", "d", "o", "a", "s", "c", "m", "r"].includes(argumentType)
+      ) {
         throw new Error(
           "Found an custom procedure with an invalid type: " + argumentType
         );
@@ -700,9 +701,9 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentReporter_ = function (
  * @this Blockly.Block
  */
 Blockly.ScratchBlocks.ProcedureUtils.updateDropdowns_ = function () {
-  let i, input, currentValue;
+  let input, currentValue;
   let dropdownCount = 0;
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     const target = input.connection && input.connection.targetBlock();
     if (target && target.type == "procedures_dropdown") {
       const options = this.argumentDropdowns_[dropdownCount++];
@@ -764,7 +765,10 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnCaller_ = function (
     connectionMap[input.name] = null;
     if (type == "c") oldBlock.previousConnection.connect(input.connection);
     else oldBlock.outputConnection.connect(input.connection);
-    if (["s", "m", "n", "b", "d", "r"].includes(type) && this.generateShadows_) {
+    if (
+      ["s", "m", "n", "b", "d", "r"].includes(type) &&
+      this.generateShadows_
+    ) {
       const shadowDom = oldShadow || this.buildShadowDom_(type);
       input.connection.setShadowDom(shadowDom);
     }
@@ -816,9 +820,9 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnPrototype_ = function (
   }
 
   // Attach the block.
-  if (type == "c")
+  if (type == "c") {
     input.connection.connect(argumentReporter.previousConnection);
-  else input.connection.connect(argumentReporter.outputConnection);
+  } else input.connection.connect(argumentReporter.outputConnection);
 };
 
 /**
@@ -1519,7 +1523,7 @@ Blockly.ScratchBlocks.ProcedureUtils.updateArgumentReporterNames_ = function (
   prevArgIds,
   prevDisplayNames
 ) {
-  let i, block, id, prevName, j, nameChange, k;
+  let block, id, prevName, nameChange;
   const nameChanges = [];
   const argReporters = [];
   const definitionBlock = this.getParent();
@@ -1527,7 +1531,7 @@ Blockly.ScratchBlocks.ProcedureUtils.updateArgumentReporterNames_ = function (
 
   // Create a list of argument reporters that are descendants of the definition stack (see above comment)
   const allBlocks = definitionBlock.getDescendants(false);
-  for (i = 0; i < allBlocks.length; i++) {
+  for (let i = 0; i < allBlocks.length; i++) {
     block = allBlocks[i];
     if (
       (block.type === "argument_reporter_string_number" ||
@@ -1545,7 +1549,7 @@ Blockly.ScratchBlocks.ProcedureUtils.updateArgumentReporterNames_ = function (
 
   // Create a list of "name changes", including the new name and blocks matching the old name
   // Only search over the current set of argument ids, ignore args that have been removed
-  for (i = 0; (id = this.argumentIds_[i]); i++) {
+  for (let i = 0; (id = this.argumentIds_[i]); i++) {
     // Find the previous index of this argument id. Could be -1 if it is newly added.
     const prevIndex = prevArgIds.indexOf(id);
     if (prevIndex == -1) continue; // Newly added argument, no corresponding previous argument to update.
@@ -1562,8 +1566,8 @@ Blockly.ScratchBlocks.ProcedureUtils.updateArgumentReporterNames_ = function (
 
   // Finally update the blocks for each name change.
   // Do this after creating the lists to avoid cycles of renaming.
-  for (j = 0; (nameChange = nameChanges[j]); j++) {
-    for (k = 0; (block = nameChange.blocks[k]); k++) {
+  for (let j = 0; (nameChange = nameChanges[j]); j++) {
+    for (let k = 0; (block = nameChange.blocks[k]); k++) {
       block.setFieldValue(nameChange.newName, "VALUE");
     }
   }
@@ -1767,8 +1771,9 @@ Blockly.Blocks["procedures_declaration"] = {
 // marker
 /** @this Blockly.Block */
 function argumentReporterMutationToDom() {
-  if (!this.rendered || this.isShadow_)
+  if (!this.rendered || this.isShadow_) {
     return document.createElement("mutation"); // Don't save the colour if we are a shadow.
+  }
   return Blockly.ColourMutation.mutationToDom.call(this, Blockly.Colours.more);
 }
 /** @this Blockly.Block */

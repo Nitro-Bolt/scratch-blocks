@@ -4,9 +4,8 @@
 
 "use strict";
 
-goog.provide("Blockly.ColourMutation");
-
-goog.require("goog.color");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /** @const {object} Blockly.ColourMutation */
 const cm = {

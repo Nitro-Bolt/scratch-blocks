@@ -23,11 +23,10 @@
  * Blockly.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.Grid");
-
-goog.require("Blockly.utils");
+import Blockly from "./blockly_namespace.js";
+import "./utils.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
 /**
  * Class for a workspace's grid.

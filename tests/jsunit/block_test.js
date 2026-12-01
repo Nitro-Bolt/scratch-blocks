@@ -19,7 +19,7 @@
  */
 "use strict";
 
-function test_jsonInit_colors() {
+test("jsonInit_colors", () => {
   const workspace = new Blockly.Workspace();
   const block_name = "test_jsonInit_FieldDropdown_colors";
   const field_name = "TEST_FIELD";
@@ -48,22 +48,26 @@ function test_jsonInit_colors() {
   const block = workspace.newBlock(block_name);
   const field = block.getField(field_name);
 
-  assertEquals("Block primary colour not set", block.getColour(), "#111111");
-  assertEquals(
-    "Block secondary colour not set",
+  assert.strictEqual(
+    "#111111",
+    block.getColour(),
+    "Block primary colour not set"
+  );
+  assert.strictEqual(
+    "#222222",
     block.getColourSecondary(),
-    "#222222"
+    "Block secondary colour not set"
   );
-  assertEquals(
-    "Block tertiary colour not set",
+  assert.strictEqual(
+    "#333333",
     block.getColourTertiary(),
-    "#333333"
+    "Block tertiary colour not set"
   );
-  assertEquals(
-    "Block quaternary colour not set",
+  assert.strictEqual(
+    "#444444",
     block.getColourQuaternary(),
-    "#444444"
+    "Block quaternary colour not set"
   );
 
-  assertEquals("Source block is not correct", field.sourceBlock_, block);
-}
+  assert.strictEqual(block, field.sourceBlock_, "Source block is not correct");
+});

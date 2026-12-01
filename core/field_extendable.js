@@ -4,9 +4,8 @@
  */
 "use strict";
 
-goog.provide("Blockly.FieldExtendable");
-
-goog.require("Blockly.Field");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
 
 /**
  * Class for an extendable field.
@@ -303,7 +302,7 @@ Blockly.FieldExtendable.prototype.setValue = function (
   opt_force,
   opt_noRender
 ) {
-  let shouldPopulate, i, input, thisIndex;
+  let shouldPopulate, input, thisIndex;
   let newInputs = +newValue;
   if (!opt_force) {
     if (newInputs < this.minInputs) newInputs = this.minInputs;
@@ -320,7 +319,7 @@ Blockly.FieldExtendable.prototype.setValue = function (
       if (newInputs < this.inputs) {
         const inputList = this.sourceBlock_.inputList;
         const sb = this.sourceBlock_;
-        for (i = inputList.length - 1; i >= 0; i--) {
+        for (let i = inputList.length - 1; i >= 0; i--) {
           input = inputList[i];
           if (
             input &&
@@ -333,7 +332,7 @@ Blockly.FieldExtendable.prototype.setValue = function (
       }
       // If we increased the number of inputs, add some
       thisIndex = this.getInsertIndex_();
-      for (i = this.inputs; i < newInputs; i++) {
+      for (let i = this.inputs; i < newInputs; i++) {
         // Add separator for inputs after the first
         if (i > 0 && this.separator.length) {
           thisIndex = this.appendArgsList(
@@ -364,7 +363,7 @@ Blockly.FieldExtendable.prototype.setValue = function (
         );
       } else if (newInputs !== 0 && this.inputs === 0) {
         // Or remove it
-        for (i = this.sourceBlock_.inputList.length - 1; i >= 0; i--) {
+        for (let i = this.sourceBlock_.inputList.length - 1; i >= 0; i--) {
           input = this.sourceBlock_.inputList[i];
           if (
             input &&
@@ -423,8 +422,9 @@ Blockly.FieldExtendable.prototype.onClick = function (inputs, ev) {
     this.sourceBlock_ &&
     this.sourceBlock_.workspace &&
     this.sourceBlock_.workspace.isDragging()
-  )
+  ) {
     return;
+  }
   this.setValue(this.inputs + inputs * (ev && ev.shiftKey ? 3 : 1));
 };
 

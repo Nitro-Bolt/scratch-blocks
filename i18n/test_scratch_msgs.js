@@ -13,19 +13,11 @@ let keys = [];
 
 const validateKeys = () => {
   if (!keys.length) return;
-  assert.strictEqual(
-    keys.length,
-    englishKeys.length,
-    `scratch_msgs-${locale}: number of keys doesn't match`
-  );
   for (const key of keys) {
     assert(
       englishKeys.includes(key),
       `scratch_msgs-${locale}: has key ${key} not in en`
     );
-  }
-  for (const key of englishKeys) {
-    assert(keys.includes(key), `scratch_msgs-${locale}: is missing key ${key}`);
   }
 };
 

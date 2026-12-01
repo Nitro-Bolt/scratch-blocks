@@ -20,13 +20,11 @@
 
 "use strict";
 
-goog.provide("Blockly.Blocks.data");
-goog.provide("Blockly.Constants.Data");
+import Blockly from "../core/blockly_namespace.js";
+import goog from "../closure-library/closure/goog/base.js";
 
-goog.require("Blockly.Blocks");
-goog.require("Blockly.Colours");
-goog.require("Blockly.constants");
-goog.require("Blockly.ScratchBlocks.Extensions");
+Blockly.Constants = Blockly.Constants || {};
+Blockly.Constants.Data = {};
 
 /**
  * Update a scalar variable block's colour.

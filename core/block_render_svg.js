@@ -24,13 +24,7 @@
  */
 "use strict";
 
-goog.provide("Blockly.BlockSvg.render");
-
-goog.require("Blockly.BlockSvg");
-goog.require("Blockly.FieldLabel");
-goog.require("Blockly.SystemColourPicker");
-goog.require("Blockly.scratchBlocksUtils");
-goog.require("Blockly.utils");
+import Blockly from "./blockly_namespace.js";
 
 // UI constants for rendering blocks.
 /**
@@ -656,7 +650,7 @@ Blockly.BlockSvg.DEFINE_BLOCK_PADDING_RIGHT = 2 * Blockly.BlockSvg.GRID_UNIT;
  * Change the colour of a block.
  */
 Blockly.BlockSvg.prototype.updateColour = function () {
-  let fillColour, i, input, x, y, field;
+  let fillColour, input, field;
   let strokeColour = this.getColourTertiary();
   const renderShadowed =
     !this.canDuplicateOnDrag() &&
@@ -670,7 +664,8 @@ Blockly.BlockSvg.prototype.updateColour = function () {
     if (
       this.inputList[0] &&
       this.inputList[0].fieldRow[0] &&
-      (this.inputList[0].fieldRow[0] instanceof Blockly.FieldColour ||
+      ((Blockly.FieldColour &&
+        this.inputList[0].fieldRow[0] instanceof Blockly.FieldColour) ||
         this.inputList[0].fieldRow[0] instanceof Blockly.FieldColourSlider)
     ) {
       strokeColour = Blockly.Colours.colourPickerStroke;
@@ -714,7 +709,7 @@ Blockly.BlockSvg.prototype.updateColour = function () {
   this.svgPath_.setAttribute("fill-opacity", this.getOpacity());
 
   // Update colours of input shapes.
-  for (i = 0; (input = this.inputList[i]); i++) {
+  for (let i = 0; (input = this.inputList[i]); i++) {
     if (input.outlinePath) {
       input.outlinePath.setAttribute("fill", this.getColourTertiary());
     }
@@ -728,7 +723,7 @@ Blockly.BlockSvg.prototype.updateColour = function () {
 
   // Render icon(s) if applicable
   const icons = this.getIcons();
-  for (i = 0; i < icons.length; i++) {
+  for (let i = 0; i < icons.length; i++) {
     icons[i].updateColour();
   }
 
@@ -744,8 +739,8 @@ Blockly.BlockSvg.prototype.updateColour = function () {
   );
 
   // Bump every dropdown to change its colour.
-  for (x = 0; (input = this.inputList[x]); x++) {
-    for (y = 0; (field = input.fieldRow[y]); y++) {
+  for (let x = 0; (input = this.inputList[x]); x++) {
+    for (let y = 0; (field = input.fieldRow[y]); y++) {
       if (field instanceof Blockly.FieldLabel && field.getSvgRoot()) {
         if (darkText) {
           Blockly.utils.addClass(field.getSvgRoot(), "blocklyTextDark");
@@ -963,11 +958,11 @@ Blockly.BlockSvg.prototype.renderFields_ = function (
   cursorX,
   cursorY
 ) {
-  let t, field, translateX, translateY;
+  let field, translateX, translateY;
   if (this.RTL) {
     cursorX = -cursorX;
   }
-  for (t = 0; (field = fieldList[t]); t++) {
+  for (let t = 0; (field = fieldList[t]); t++) {
     const root = field.getSvgRoot();
     if (!root) {
       continue;
@@ -1060,7 +1055,7 @@ Blockly.BlockSvg.prototype.renderFields_ = function (
  * @private
  */
 Blockly.BlockSvg.prototype.renderCompute_ = function (iconWidth) {
-  let i, input, row, linkedBlock, j, field;
+  let input, row, linkedBlock, field;
   const inputList = this.inputList;
   const inputRows = [];
   // Block will be drawn from 0 (left edge) to rightEdge, in px.
@@ -1076,7 +1071,7 @@ Blockly.BlockSvg.prototype.renderCompute_ = function (iconWidth) {
 
   // Previously created row, for special-casing row heights on C- and E- shaped blocks.
   let previousRow;
-  for (i = 0; (input = inputList[i]); i++) {
+  for (let i = 0; (input = inputList[i]); i++) {
     if (!input.isVisible()) {
       continue;
     }
@@ -1155,7 +1150,7 @@ Blockly.BlockSvg.prototype.renderCompute_ = function (iconWidth) {
       input.fieldWidth += this.RTL ? -iconWidth : iconWidth;
     }
     let previousFieldEditable = false;
-    for (j = 0; (field = input.fieldRow[j]); j++) {
+    for (let j = 0; (field = input.fieldRow[j]); j++) {
       if (j != 0) {
         input.fieldWidth += Blockly.BlockSvg.SEP_SPACE_X;
       }
@@ -1240,7 +1235,7 @@ Blockly.BlockSvg.prototype.renderCompute_ = function (iconWidth) {
         Blockly.BlockSvg.STATEMENT_INPUT_EDGE_WIDTH -
         Blockly.BlockSvg.MAX_REPORTER_CORNER_RADIUS;
 
-      for (i = 0; i < inputRows.length; i++) {
+      for (let i = 0; i < inputRows.length; i++) {
         row = inputRows[i];
         const offsetFromCenter = w;
         row.paddingStart = Math.max(
@@ -1267,7 +1262,7 @@ Blockly.BlockSvg.prototype.renderCompute_ = function (iconWidth) {
   );
 
   // Bottom edge is sum of row heights
-  for (i = 0; i < inputRows.length; i++) {
+  for (let i = 0; i < inputRows.length; i++) {
     inputRows.bottomEdge += inputRows[i].height;
   }
 
@@ -1685,7 +1680,7 @@ Blockly.BlockSvg.prototype.renderDraw_ = function (iconWidth, inputRows) {
  * @private
  */
 Blockly.BlockSvg.prototype.renderClassify_ = function () {
-  let i, input;
+  let input;
   const shapes = [];
 
   if (this.shouldRenderOutputShape()) {
@@ -1709,7 +1704,7 @@ Blockly.BlockSvg.prototype.renderClassify_ = function () {
     // count the number of statement inputs
     const inputList = this.inputList;
     let statementCount = 0;
-    for (i = 0; (input = inputList[i]); i++) {
+    for (let i = 0; (input = inputList[i]); i++) {
       if (
         input.connection &&
         input.connection.type === Blockly.NEXT_STATEMENT
@@ -1797,7 +1792,7 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function (
   inputRows,
   iconWidth
 ) {
-  let y, row, x, input, fieldY, fieldX;
+  let row, input, fieldY, fieldX;
   let cursorX = 0;
   let cursorY = 0;
   let connectionX;
@@ -1807,7 +1802,7 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function (
     this.inputList.some(function (input) {
       return input.type === Blockly.NEXT_STATEMENT;
     });
-  for (y = 0; (row = inputRows[y]); y++) {
+  for (let y = 0; (row = inputRows[y]); y++) {
     cursorX = row.paddingStart;
     // For branched reporters, shift fields right to account for the edge shape
     // width on the left side of the block.
@@ -1823,7 +1818,7 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function (
 
     if (row.type == Blockly.BlockSvg.INLINE && !row[0].isNewRow) {
       // Inline inputs.
-      for (x = 0; (input = row[x]); x++) {
+      for (let x = 0; (input = row[x]); x++) {
         // Align fields vertically within the row.
         // Moves the field to half of the row's height.
         // In renderFields_, the field is further centered
@@ -1954,7 +1949,7 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function (
         cursorY -= Blockly.BlockSvg.CORNER_RADIUS;
       }
 
-      for (x = 0; (input = row[x]); x++) {
+      for (let x = 0; (input = row[x]); x++) {
         // Align fields vertically within the row.
         // Moves the field to half of the row's height.
         // In renderFields_, the field is further centered

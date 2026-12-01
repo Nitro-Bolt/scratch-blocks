@@ -19,123 +19,132 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-goog.require("goog.testing.MockControl");
-
 function helper_createWorkspaceWithToolbox() {
   const toolbox = document.getElementById("toolbox-categories");
   return Blockly.inject("blocklyDiv", { toolbox: toolbox });
 }
 
-function test_createWorkspace() {
+test("createWorkspace", () => {
   const workspace = helper_createWorkspaceWithToolbox();
   workspace.dispose();
-}
+});
 
-function test_emptyWorkspace() {
+test("emptyWorkspace", () => {
   const workspace = helper_createWorkspaceWithToolbox();
   try {
-    assertEquals(
-      "Empty workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       0,
-      workspace.getTopBlocks(true).length
+      "Empty workspace (1)."
     );
-    assertEquals(
-      "Empty workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       0,
-      workspace.getTopBlocks(false).length
+      "Empty workspace (2)."
     );
-    assertEquals("Empty workspace (3).", 0, workspace.getAllBlocks().length);
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
+      0,
+      "Empty workspace (3)."
+    );
     workspace.clear();
-    assertEquals(
-      "Empty workspace (4).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       0,
-      workspace.getTopBlocks(true).length
+      "Empty workspace (4)."
     );
-    assertEquals(
-      "Empty workspace (5).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       0,
-      workspace.getTopBlocks(false).length
+      "Empty workspace (5)."
     );
-    assertEquals("Empty workspace (6).", 0, workspace.getAllBlocks().length);
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
+      0,
+      "Empty workspace (6)."
+    );
   } finally {
     workspace.dispose();
   }
-}
+});
 
-function test_flatWorkspace() {
+test("flatWorkspace", () => {
   const workspace = helper_createWorkspaceWithToolbox();
   let blockA, blockB;
   try {
     blockA = workspace.newBlock("");
-    assertEquals(
-      "One block workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       1,
-      workspace.getTopBlocks(true).length
+      "One block workspace (1)."
     );
-    assertEquals(
-      "One block workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       1,
-      workspace.getTopBlocks(false).length
+      "One block workspace (2)."
     );
-    assertEquals(
-      "One block workspace (3).",
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
       1,
-      workspace.getAllBlocks().length
+      "One block workspace (3)."
     );
     blockB = workspace.newBlock("");
-    assertEquals(
-      "Two block workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       2,
-      workspace.getTopBlocks(true).length
+      "Two block workspace (1)."
     );
-    assertEquals(
-      "Two block workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       2,
-      workspace.getTopBlocks(false).length
+      "Two block workspace (2)."
     );
-    assertEquals(
-      "Two block workspace (3).",
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
       2,
-      workspace.getAllBlocks().length
+      "Two block workspace (3)."
     );
     blockA.dispose();
-    assertEquals(
-      "One block workspace (4).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       1,
-      workspace.getTopBlocks(true).length
+      "One block workspace (4)."
     );
-    assertEquals(
-      "One block workspace (5).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       1,
-      workspace.getTopBlocks(false).length
+      "One block workspace (5)."
     );
-    assertEquals(
-      "One block workspace (6).",
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
       1,
-      workspace.getAllBlocks().length
+      "One block workspace (6)."
     );
     workspace.clear();
-    assertEquals(
-      "Cleared workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       0,
-      workspace.getTopBlocks(true).length
+      "Cleared workspace (1)."
     );
-    assertEquals(
-      "Cleared workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       0,
-      workspace.getTopBlocks(false).length
+      "Cleared workspace (2)."
     );
-    assertEquals("Cleared workspace (3).", 0, workspace.getAllBlocks().length);
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
+      0,
+      "Cleared workspace (3)."
+    );
   } finally {
     blockB && blockB.dispose();
     blockA && blockA.dispose();
     workspace.dispose();
   }
-}
+});
 
 /** Tests the alignment of appendDomToWorkspace with WorkspaceSvg. */
-function test_appendDomToWorkspace() {
+test("appendDomToWorkspace", () => {
   const workspace = helper_createWorkspaceWithToolbox();
   try {
     const dom = Blockly.Xml.textToDom(
@@ -145,72 +154,71 @@ function test_appendDomToWorkspace() {
         "</xml>"
     );
     Blockly.Xml.appendDomToWorkspace(dom, workspace);
-    assertEquals("Block count", 1, workspace.getAllBlocks().length);
+    assert.strictEqual(workspace.getAllBlocks().length, 1, "Block count");
     Blockly.Xml.appendDomToWorkspace(dom, workspace);
-    assertEquals("Block count", 2, workspace.getAllBlocks().length);
+    assert.strictEqual(workspace.getAllBlocks().length, 2, "Block count");
     const blocks = workspace.getAllBlocks();
-    assertEquals(
-      "Block 1 position x",
+    assert.strictEqual(
+      blocks[0].getRelativeToSurfaceXY().x,
       21,
-      blocks[0].getRelativeToSurfaceXY().x
+      "Block 1 position x"
     );
-    assertEquals(
-      "Block 1 position y",
+    assert.strictEqual(
+      blocks[0].getRelativeToSurfaceXY().y,
       23,
-      blocks[0].getRelativeToSurfaceXY().y
+      "Block 1 position y"
     );
-    assertEquals(
-      "Block 2 position x",
+    assert.strictEqual(
+      blocks[1].getRelativeToSurfaceXY().x,
       21,
-      blocks[1].getRelativeToSurfaceXY().x
+      "Block 2 position x"
     );
-    assertEquals(
-      "Block 2 position y",
+    assert.strictEqual(
+      blocks[1].getRelativeToSurfaceXY().y,
       23 + blocks[0].getHeightWidth().height + Blockly.BlockSvg.SEP_SPACE_Y,
-      blocks[1].getRelativeToSurfaceXY().y
+      "Block 2 position y"
     );
   } finally {
     workspace.dispose();
   }
-}
+});
 
-function test_addNewVariableRefreshToolbox() {
+test("addNewVariableRefreshToolbox", () => {
   const workspace = helper_createWorkspaceWithToolbox();
 
-  const mockControl = new goog.testing.MockControl();
-  const mockMethod = mockControl.createMethodMock(
+  const mockControl = new MockControl();
+  mockControl.mockMethod(
     Blockly.WorkspaceSvg.prototype,
-    "refreshToolboxSelection_"
+    "refreshToolboxSelection_",
+    [{ args: [], returns: undefined }]
   );
   try {
-    mockMethod().$once();
-    mockControl.$replayAll();
-
     workspace.createVariable("name1", "type1", "id1");
-    mockControl.$verifyAll();
+    mockControl.verifyAll();
   } finally {
+    mockControl.restoreAll();
     workspace.dispose();
   }
-}
+});
 
-function test_addDuplicateVariableDoNotRefreshToolbox() {
+test("addDuplicateVariableDoNotRefreshToolbox", () => {
   const workspace = helper_createWorkspaceWithToolbox();
 
-  const mockControl = new goog.testing.MockControl();
-  const mockMethod = mockControl.createMethodMock(
+  const mockControl = new MockControl();
+  mockControl.mockMethod(
     Blockly.WorkspaceSvg.prototype,
-    "refreshToolboxSelection_"
+    "refreshToolboxSelection_",
+    [{ args: [], returns: undefined }]
   );
   try {
-    mockMethod().$once();
-    mockControl.$replayAll();
     // Create same variable twice. The first should refresh the toolbox,
     // the second should not.
     workspace.createVariable("name1", "type1", "id1");
     workspace.createVariable("name1", "type1", "id1");
 
-    mockControl.$verifyAll();
+    mockControl.verifyAll();
   } finally {
+    mockControl.restoreAll();
     workspace.dispose();
   }
-}
+});

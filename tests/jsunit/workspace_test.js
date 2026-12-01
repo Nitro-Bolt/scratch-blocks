@@ -19,182 +19,211 @@
  */
 "use strict";
 
-goog.require("goog.testing");
-goog.require("goog.testing.MockControl");
-
-var workspace;
-var mockControl_;
+let workspace;
+let mockControl_;
 
 function workspaceTest_setUp() {
   defineGetVarBlock();
   workspace = new Blockly.Workspace();
-  mockControl_ = new goog.testing.MockControl();
+  mockControl_ = new MockControl();
 }
 
 function workspaceTest_tearDown() {
   undefineGetVarBlock();
-  mockControl_.$tearDown();
+  mockControl_.restoreAll();
   workspace.dispose();
 }
 
-function test_emptyWorkspace() {
+test("emptyWorkspace", () => {
   workspaceTest_setUp();
   try {
-    assertEquals(
-      "Empty workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       0,
-      workspace.getTopBlocks(true).length
+      "Empty workspace (1)."
     );
-    assertEquals(
-      "Empty workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       0,
-      workspace.getTopBlocks(false).length
+      "Empty workspace (2)."
     );
-    assertEquals("Empty workspace (3).", 0, workspace.getAllBlocks().length);
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
+      0,
+      "Empty workspace (3)."
+    );
     workspace.clear();
-    assertEquals(
-      "Empty workspace (4).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       0,
-      workspace.getTopBlocks(true).length
+      "Empty workspace (4)."
     );
-    assertEquals(
-      "Empty workspace (5).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       0,
-      workspace.getTopBlocks(false).length
+      "Empty workspace (5)."
     );
-    assertEquals("Empty workspace (6).", 0, workspace.getAllBlocks().length);
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
+      0,
+      "Empty workspace (6)."
+    );
   } finally {
     workspaceTest_tearDown();
   }
-}
+});
 
-function test_flatWorkspace() {
+test("flatWorkspace", () => {
   workspaceTest_setUp();
   try {
     const blockA = workspace.newBlock("");
-    assertEquals(
-      "One block workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       1,
-      workspace.getTopBlocks(true).length
+      "One block workspace (1)."
     );
-    assertEquals(
-      "One block workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       1,
-      workspace.getTopBlocks(false).length
+      "One block workspace (2)."
     );
-    assertEquals(
-      "One block workspace (3).",
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
       1,
-      workspace.getAllBlocks().length
+      "One block workspace (3)."
     );
     const blockB = workspace.newBlock("");
-    assertEquals(
-      "Two block workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       2,
-      workspace.getTopBlocks(true).length
+      "Two block workspace (1)."
     );
-    assertEquals(
-      "Two block workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       2,
-      workspace.getTopBlocks(false).length
+      "Two block workspace (2)."
     );
-    assertEquals(
-      "Two block workspace (3).",
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
       2,
-      workspace.getAllBlocks().length
+      "Two block workspace (3)."
     );
     blockA.dispose();
-    assertEquals(
-      "One block workspace (4).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       1,
-      workspace.getTopBlocks(true).length
+      "One block workspace (4)."
     );
-    assertEquals(
-      "One block workspace (5).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       1,
-      workspace.getTopBlocks(false).length
+      "One block workspace (5)."
     );
-    assertEquals(
-      "One block workspace (6).",
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
       1,
-      workspace.getAllBlocks().length
+      "One block workspace (6)."
     );
     workspace.clear();
-    assertEquals(
-      "Cleared workspace (1).",
+    assert.strictEqual(
+      workspace.getTopBlocks(true).length,
       0,
-      workspace.getTopBlocks(true).length
+      "Cleared workspace (1)."
     );
-    assertEquals(
-      "Cleared workspace (2).",
+    assert.strictEqual(
+      workspace.getTopBlocks(false).length,
       0,
-      workspace.getTopBlocks(false).length
+      "Cleared workspace (2)."
     );
-    assertEquals("Cleared workspace (3).", 0, workspace.getAllBlocks().length);
+    assert.strictEqual(
+      workspace.getAllBlocks().length,
+      0,
+      "Cleared workspace (3)."
+    );
   } finally {
     workspaceTest_tearDown();
   }
-}
+});
 
-function test_getWorkspaceById() {
+test("getWorkspaceById", () => {
   const workspaceA = new Blockly.Workspace();
   const workspaceB = new Blockly.Workspace();
   try {
-    assertEquals(
-      "Find workspaceA.",
+    assert.strictEqual(
+      Blockly.Workspace.getById(workspaceA.id),
       workspaceA,
-      Blockly.Workspace.getById(workspaceA.id)
+      "Find workspaceA."
     );
-    assertEquals(
-      "Find workspaceB.",
+    assert.strictEqual(
+      Blockly.Workspace.getById(workspaceB.id),
       workspaceB,
-      Blockly.Workspace.getById(workspaceB.id)
+      "Find workspaceB."
     );
-    assertEquals(
-      "No workspace found.",
+    assert.strictEqual(
+      Blockly.Workspace.getById("I do not exist."),
       null,
-      Blockly.Workspace.getById("I do not exist.")
+      "No workspace found."
     );
     workspaceA.dispose();
-    assertEquals(
-      "Can't find workspaceA.",
+    assert.strictEqual(
+      Blockly.Workspace.getById(workspaceA.id),
       null,
-      Blockly.Workspace.getById(workspaceA.id)
+      "Can't find workspaceA."
     );
-    assertEquals(
-      "WorkspaceB exists.",
+    assert.strictEqual(
+      Blockly.Workspace.getById(workspaceB.id),
       workspaceB,
-      Blockly.Workspace.getById(workspaceB.id)
+      "WorkspaceB exists."
     );
   } finally {
     workspaceB.dispose();
     workspaceA.dispose();
   }
-}
+});
 
-function test_getBlockById() {
+test("getBlockById", () => {
   workspaceTest_setUp();
   try {
     const blockA = workspace.newBlock("");
     const blockB = workspace.newBlock("");
-    assertEquals("Find blockA.", blockA, workspace.getBlockById(blockA.id));
-    assertEquals("Find blockB.", blockB, workspace.getBlockById(blockB.id));
-    assertEquals(
-      "No block found.",
+    assert.strictEqual(
+      workspace.getBlockById(blockA.id),
+      blockA,
+      "Find blockA."
+    );
+    assert.strictEqual(
+      workspace.getBlockById(blockB.id),
+      blockB,
+      "Find blockB."
+    );
+    assert.strictEqual(
+      workspace.getBlockById("I do not exist."),
       null,
-      workspace.getBlockById("I do not exist.")
+      "No block found."
     );
     blockA.dispose();
-    assertEquals("Can't find blockA.", null, workspace.getBlockById(blockA.id));
-    assertEquals("BlockB exists.", blockB, workspace.getBlockById(blockB.id));
+    assert.strictEqual(
+      workspace.getBlockById(blockA.id),
+      null,
+      "Can't find blockA."
+    );
+    assert.strictEqual(
+      workspace.getBlockById(blockB.id),
+      blockB,
+      "BlockB exists."
+    );
     workspace.clear();
-    assertEquals("Can't find blockB.", null, workspace.getBlockById(blockB.id));
+    assert.strictEqual(
+      workspace.getBlockById(blockB.id),
+      null,
+      "Can't find blockB."
+    );
   } finally {
     workspaceTest_tearDown();
   }
-}
+});
 
-function test_deleteVariable_InternalTrivial() {
+test("deleteVariable_InternalTrivial", () => {
   workspaceTest_setUp();
   const var_1 = workspace.createVariable("name1", "type1", "id1");
   workspace.createVariable("name2", "type2", "id2");
@@ -207,15 +236,15 @@ function test_deleteVariable_InternalTrivial() {
 
   const variable = workspace.getVariableById("id1");
   const block_var_name = workspace.topBlocks_[0].getVarModels()[0].name;
-  assertNull(variable);
+  assert.isNull(variable);
   checkVariableValues(workspace, "name2", "type2", "id2");
-  assertEquals("name2", block_var_name);
+  assert.strictEqual(block_var_name, "name2");
   workspaceTest_tearDown();
-}
+});
 
 // TODO(marisaleung): Test the alert for deleting a variable that is a procedure.
 
-function test_addTopBlock_TrivialFlyoutIsTrue() {
+test("addTopBlock_TrivialFlyoutIsTrue", () => {
   workspaceTest_setUp();
   const targetWorkspace = new Blockly.Workspace();
   workspace.isFlyout = true;
@@ -237,9 +266,9 @@ function test_addTopBlock_TrivialFlyoutIsTrue() {
     // Normally the main workspace disposes of the flyout workspace.
     targetWorkspace.dispose();
   }
-}
+});
 
-function test_clear_Trivial() {
+test("clear_Trivial", () => {
   workspaceTest_setUp();
   workspace.createVariable("name1", "type1", "id1");
   workspace.createVariable("name2", "type2", "id2");
@@ -257,14 +286,14 @@ function test_clear_Trivial() {
     const varMapLength = Object.keys(
       workspace.variableMap_.variableMap_
     ).length;
-    assertEquals(0, topBlocks_length);
-    assertEquals(0, varMapLength);
+    assert.strictEqual(topBlocks_length, 0);
+    assert.strictEqual(varMapLength, 0);
   } finally {
     workspaceTest_tearDown();
   }
-}
+});
 
-function test_clear_NoVariables() {
+test("clear_NoVariables", () => {
   workspaceTest_setUp();
   setUpMockMethod(
     mockControl_,
@@ -280,14 +309,14 @@ function test_clear_NoVariables() {
     const varMapLength = Object.keys(
       workspace.variableMap_.variableMap_
     ).length;
-    assertEquals(0, topBlocks_length);
-    assertEquals(0, varMapLength);
+    assert.strictEqual(topBlocks_length, 0);
+    assert.strictEqual(varMapLength, 0);
   } finally {
     workspaceTest_tearDown();
   }
-}
+});
 
-function test_renameVariable_NoReference() {
+test("renameVariable_NoReference", () => {
   // Test renaming a variable in the simplest case: when no blocks refer to it.
   workspaceTest_setUp();
   const id = "id1";
@@ -300,13 +329,13 @@ function test_renameVariable_NoReference() {
     workspace.renameVariableById(id, newName);
     checkVariableValues(workspace, newName, type, id);
     // Renaming should not have created a new variable.
-    assertEquals(1, workspace.getAllVariables().length);
+    assert.strictEqual(workspace.getAllVariables().length, 1);
   } finally {
     workspaceTest_tearDown();
   }
-}
+});
 
-function test_renameVariable_ReferenceExists() {
+test("renameVariable_ReferenceExists", () => {
   // Test renaming a variable when a reference to it exists.
   // Expect 'renameVariable' to change oldName variable name to newName.
   workspaceTest_setUp();
@@ -317,13 +346,13 @@ function test_renameVariable_ReferenceExists() {
   workspace.renameVariableById("id1", newName);
   checkVariableValues(workspace, newName, "type1", "id1");
   // Renaming should not have created a new variable.
-  assertEquals(1, workspace.getAllVariables().length);
+  assert.strictEqual(workspace.getAllVariables().length, 1);
   const block_var_name = workspace.topBlocks_[0].getVarModels()[0].name;
-  assertEquals(newName, block_var_name);
+  assert.strictEqual(block_var_name, newName);
   workspaceTest_tearDown();
-}
+});
 
-function test_renameVariable_TwoVariablesSameType() {
+test("renameVariable_TwoVariablesSameType", () => {
   // Cannot rename variable to a name that already exists
   // for a variable of the same type.
   // Note: this behavior is different from that of blockly which allows
@@ -350,18 +379,18 @@ function test_renameVariable_TwoVariablesSameType() {
   checkVariableValues(workspace, newName, type, id2);
 
   // Both variables should remain on the workspace.
-  assertEquals(2, workspace.getAllVariables().length);
+  assert.strictEqual(workspace.getAllVariables().length, 2);
 
   // References should have the correct names.
   const block_var_name_1 = workspace.topBlocks_[0].getVarModels()[0].name;
   const block_var_name_2 = workspace.topBlocks_[1].getVarModels()[0].name;
-  assertEquals(oldName, block_var_name_1);
-  assertEquals(newName, block_var_name_2);
+  assert.strictEqual(block_var_name_1, oldName);
+  assert.strictEqual(block_var_name_2, newName);
 
   workspaceTest_tearDown();
-}
+});
 
-function test_renameVariable_TwoVariablesDifferentType() {
+test("renameVariable_TwoVariablesDifferentType", () => {
   // Expect the rename to succeed, because variables with different types are
   // allowed to have the same name.
   workspaceTest_setUp();
@@ -376,13 +405,13 @@ function test_renameVariable_TwoVariablesDifferentType() {
   // References shoul have the correct names.
   const block_var_name_1 = workspace.topBlocks_[0].getVarModels()[0].name;
   const block_var_name_2 = workspace.topBlocks_[1].getVarModels()[0].name;
-  assertEquals(newName, block_var_name_1);
-  assertEquals(newName, block_var_name_2);
+  assert.strictEqual(block_var_name_1, newName);
+  assert.strictEqual(block_var_name_2, newName);
 
   workspaceTest_tearDown();
-}
+});
 
-function test_renameVariable_OldCase() {
+test("renameVariable_OldCase", () => {
   // Rename a variable with a single reference.  Update only the capitalization.
   workspaceTest_setUp();
   const newName = "Name1";
@@ -392,11 +421,11 @@ function test_renameVariable_OldCase() {
   workspace.renameVariableById("id1", newName);
   checkVariableValues(workspace, newName, "type1", "id1");
   const variable = workspace.getVariableById("id1");
-  assertNotEquals("name1", variable.name);
+  assert.notStrictEqual(variable.name, "name1");
   workspaceTest_tearDown();
-}
+});
 
-function test_renameVariable_TwoVariablesAndOldCase() {
+test("renameVariable_TwoVariablesAndOldCase", () => {
   // Test renaming a variable to an in-use name, but with different
   // capitalization. Two variables with different capitalizations should
   // co-exist.
@@ -423,8 +452,8 @@ function test_renameVariable_TwoVariablesAndOldCase() {
   // Blocks should have the correct variable names
   const old_block_var_name_1 = workspace.topBlocks_[0].getVarModels()[0].name;
   const old_block_var_name_2 = workspace.topBlocks_[1].getVarModels()[0].name;
-  assertEquals(oldName, old_block_var_name_1);
-  assertEquals(oldCase, old_block_var_name_2);
+  assert.strictEqual(old_block_var_name_1, oldName);
+  assert.strictEqual(old_block_var_name_2, oldCase);
 
   workspace.renameVariableById(id1, newName);
 
@@ -433,20 +462,20 @@ function test_renameVariable_TwoVariablesAndOldCase() {
   checkVariableValues(workspace, newName, type, id1);
 
   // Both variables should still exist
-  assertEquals(2, workspace.getAllVariables().length);
+  assert.strictEqual(workspace.getAllVariables().length, 2);
 
   // Block which had oldName should have been updated to use newName, while
   // block with oldCase should still have the same name.
   const block_var_name_1 = workspace.topBlocks_[0].getVarModels()[0].name;
   const block_var_name_2 = workspace.topBlocks_[1].getVarModels()[0].name;
-  assertEquals(newName, block_var_name_1);
-  assertNotEquals(old_block_var_name_1, block_var_name_1);
-  assertEquals(oldCase, block_var_name_2);
-  assertEquals(old_block_var_name_2, block_var_name_2);
+  assert.strictEqual(block_var_name_1, newName);
+  assert.notStrictEqual(block_var_name_1, old_block_var_name_1);
+  assert.strictEqual(block_var_name_2, oldCase);
+  assert.strictEqual(block_var_name_2, old_block_var_name_2);
   workspaceTest_tearDown();
-}
+});
 
-function test_deleteVariableById_Trivial() {
+test("deleteVariableById_Trivial", () => {
   workspaceTest_setUp();
   createTwoVariablesAndBlocks(workspace);
 
@@ -454,7 +483,7 @@ function test_deleteVariableById_Trivial() {
   checkVariableValues(workspace, "name2", "type2", "id2");
   const variable = workspace.getVariableById("id1");
   const block_var_name = workspace.topBlocks_[0].getVarModels()[0].name;
-  assertNull(variable);
-  assertEquals("name2", block_var_name);
+  assert.isNull(variable);
+  assert.strictEqual(block_var_name, "name2");
   workspaceTest_tearDown();
-}
+});

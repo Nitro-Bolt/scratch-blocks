@@ -23,12 +23,11 @@
  * Blockly code.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Generator");
-
-goog.require("Blockly.Block");
-goog.require("goog.asserts");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./block.js";
+import "../closure-library/closure/goog/asserts/asserts.js";
 
 /**
  * Class for a code generator that translates the blocks into a language.
@@ -90,7 +89,7 @@ Blockly.Generator.prototype.ORDER_OVERRIDES = [];
  * @return {string} Generated code.
  */
 Blockly.Generator.prototype.workspaceToCode = function (workspace) {
-  let x, block;
+  let block;
   if (!workspace) {
     // Backwards compatibility from before there could be multiple workspaces.
     console.warn("No workspace specified in workspaceToCode call.  Guessing.");
@@ -99,7 +98,7 @@ Blockly.Generator.prototype.workspaceToCode = function (workspace) {
   let code = [];
   this.init(workspace);
   const blocks = workspace.getTopBlocks(true);
-  for (x = 0; (block = blocks[x]); x++) {
+  for (let x = 0; (block = blocks[x]); x++) {
     let line = this.blockToCode(block);
     if (goog.isArray(line)) {
       // Value blocks return tuples of code and operator order.

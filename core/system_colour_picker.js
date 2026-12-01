@@ -1,6 +1,8 @@
 "use strict";
 
-goog.provide("Blockly.SystemColourPicker");
+import Blockly from "./blockly_namespace.js";
+
+Blockly.SystemColourPicker = {};
 
 /**
  * Global brightness threshold used to decide whether a bright block

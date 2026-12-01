@@ -1,6 +1,4 @@
-"use strict";
-
-goog.provide("Blockly.IntersectionObserver");
+import Blockly from "./blockly_namespace.js";
 
 Blockly.IntersectionObserver = function (workspace) {
   this.workspace = workspace;
@@ -33,8 +31,13 @@ Blockly.IntersectionObserver.prototype.queueIntersectionCheck = function () {
     return;
   }
   this.intersectionCheckQueued = true;
-  // Check for intersections on the next microtask.
-  queueMicrotask(this.checkForIntersections);
+  // Check for intersections on the next microtick
+  // Prefer to use the native method when available, otherwise fallback to a Promise-based polyfill
+  if (window.queueMicrotask) {
+    window.queueMicrotask(this.checkForIntersections);
+  } else {
+    Promise.resolve().then(this.checkForIntersections);
+  }
 };
 
 Blockly.IntersectionObserver.prototype.checkForIntersections = function () {

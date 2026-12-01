@@ -20,12 +20,7 @@
 
 "use strict";
 
-goog.provide("Blockly.Blocks.operators");
-
-goog.require("Blockly.Blocks");
-goog.require("Blockly.Colours");
-goog.require("Blockly.constants");
-goog.require("Blockly.ScratchBlocks.Extensions");
+import Blockly from "../core/blockly_namespace.js";
 
 Blockly.Blocks["operator_add"] = {
   /**
@@ -576,7 +571,7 @@ Blockly.Blocks["operator_constant_text"] = {
             //["escape character", "\x1B"],
             ["non-breaking space", "\u00A0"],
             ["zero-width space", "\u200B"],
-          ]
+          ],
         },
       ],
       category: Blockly.Categories.operators,

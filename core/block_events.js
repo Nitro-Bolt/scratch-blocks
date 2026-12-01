@@ -22,22 +22,13 @@
  * @fileoverview Classes for all types of block events.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.Events.BlockBase");
-goog.provide("Blockly.Events.BlockChange");
-goog.provide("Blockly.Events.BlockCreate");
-goog.provide("Blockly.Events.BlockDelete");
-goog.provide("Blockly.Events.BlockMove");
-goog.provide("Blockly.Events.Change"); // Deprecated.
-goog.provide("Blockly.Events.Create"); // Deprecated.
-goog.provide("Blockly.Events.Delete"); // Deprecated.
-goog.provide("Blockly.Events.Move"); // Deprecated.
-
-goog.require("Blockly.Events");
-goog.require("Blockly.Events.Abstract");
-
-goog.require("goog.math.Coordinate");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./events.js";
+import "./events_abstract.js";
+import "../closure-library/closure/goog/array/array.js";
+import "../closure-library/closure/goog/math/coordinate.js";
 
 /**
  * Abstract class for a block event.
@@ -274,14 +265,14 @@ Blockly.Events.Create.prototype.fromJson = function (json) {
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
 Blockly.Events.Create.prototype.run = function (forward) {
-  let i, id;
+  let id;
   const workspace = this.getEventWorkspace_();
   if (forward) {
     const xml = goog.dom.createDom("xml");
     xml.appendChild(this.xml);
     Blockly.Xml.domToWorkspace(xml, workspace);
   } else {
-    for (i = 0; (id = this.ids[i]); i++) {
+    for (let i = 0; (id = this.ids[i]); i++) {
       const block = workspace.getBlockById(id);
       if (block) {
         block.dispose(false, false);
@@ -355,10 +346,10 @@ Blockly.Events.Delete.prototype.fromJson = function (json) {
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
 Blockly.Events.Delete.prototype.run = function (forward) {
-  let i, id;
+  let id;
   const workspace = this.getEventWorkspace_();
   if (forward) {
-    for (i = 0; (id = this.ids[i]); i++) {
+    for (let i = 0; (id = this.ids[i]); i++) {
       const block = workspace.getBlockById(id);
       if (block) {
         block.dispose(false, false);

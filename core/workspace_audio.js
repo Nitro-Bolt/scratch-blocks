@@ -23,9 +23,9 @@
  *     workspace.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.WorkspaceAudio");
+import Blockly from "./blockly_namespace.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
 
 /**
  * Class for loading, storing, and playing audio for a workspace.

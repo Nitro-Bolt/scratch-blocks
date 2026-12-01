@@ -22,11 +22,10 @@
  * @fileoverview Components for creating connections between blocks.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-"use strict";
 
-goog.provide("Blockly.RenderedConnection");
-
-goog.require("Blockly.Connection");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./connection.js";
 
 /**
  * Class for a connection between blocks that may be rendered on screen.
@@ -267,8 +266,9 @@ Blockly.RenderedConnection.prototype.unhideAll = function () {
  * Remove the highlighting around this connection.
  */
 Blockly.RenderedConnection.prototype.unhighlight = function () {
-  if (Blockly.Connection.highlightedPath_)
+  if (Blockly.Connection.highlightedPath_) {
     Blockly.Connection.highlightedPath_.remove();
+  }
   delete Blockly.Connection.highlightedPath_;
 };
 
@@ -291,7 +291,6 @@ Blockly.RenderedConnection.prototype.setHidden = function (hidden) {
  * Also hides down-stream comments.
  */
 Blockly.RenderedConnection.prototype.hideAll = function () {
-  let j;
   this.setHidden(true);
   if (this.targetConnection) {
     const blocks = this.targetBlock().getDescendants(false);
@@ -299,12 +298,12 @@ Blockly.RenderedConnection.prototype.hideAll = function () {
       const block = blocks[i];
       // Hide all connections of all children.
       const connections = block.getConnections_(true);
-      for (j = 0; j < connections.length; j++) {
+      for (let j = 0; j < connections.length; j++) {
         connections[j].setHidden(true);
       }
       // Close all bubbles of all children.
       const icons = block.getIcons();
-      for (j = 0; j < icons.length; j++) {
+      for (let j = 0; j < icons.length; j++) {
         icons[j].setVisible(false);
       }
     }

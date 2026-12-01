@@ -20,11 +20,7 @@
 
 "use strict";
 
-goog.provide("Blockly.Blocks.control");
-
-goog.require("Blockly.Blocks");
-goog.require("Blockly.Colours");
-goog.require("Blockly.ScratchBlocks.Extensions");
+import Blockly from "../core/blockly_namespace.js";
 
 Blockly.Blocks["control_forever"] = {
   /**

@@ -24,31 +24,28 @@
  * a JavaScript framework such as Closure.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
 /**
  * @name Blockly.utils
  * @namespace
  **/
-goog.provide("Blockly.utils");
 
-goog.require("Blockly.Touch");
-goog.require("goog.dom");
-goog.require("goog.events.BrowserFeature");
-goog.require("goog.math.Coordinate");
-goog.require("goog.userAgent");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./touch.js";
+import "../closure-library/closure/goog/dom/dom.js";
+import "../closure-library/closure/goog/events/browserfeature.js";
+import "../closure-library/closure/goog/math/coordinate.js";
+import "../closure-library/closure/goog/useragent/useragent.js";
+
+Blockly.utils = Blockly.utils || {};
 
 /**
- * To allow ADVANCED_OPTIMIZATIONS, combining variable.name and variable['name']
- * is not possible. To access the exported Blockly.Msg.Something it needs to be
- * accessed through the exact name that was exported. Note, that all the exports
- * are happening as the last thing in the generated js files, so they won't be
- * accessible before JavaScript loads!
  * @return {!Object.<string, string>} The message array.
  * @private
  */
 Blockly.utils.getMessageArray_ = function () {
-  return goog.global["Blockly"]["Msg"];
+  return Blockly.Msg;
 };
 
 /**
@@ -384,7 +381,7 @@ Blockly.utils.tokenizeInterpolation_ = function (
   message,
   parseInterpolationTokens
 ) {
-  let i, text;
+  let text;
   const tokens = [];
   const chars = message.split("");
   chars.push(""); // End marker.
@@ -396,7 +393,7 @@ Blockly.utils.tokenizeInterpolation_ = function (
   let state = 0;
   const buffer = [];
   let number = null;
-  for (i = 0; i < chars.length; i++) {
+  for (let i = 0; i < chars.length; i++) {
     const c = chars[i];
     if (state == 0) {
       if (c == "%") {
@@ -495,7 +492,7 @@ Blockly.utils.tokenizeInterpolation_ = function (
   // Merge adjacent text tokens into a single string.
   const mergedTokens = [];
   buffer.length = 0;
-  for (i = 0; i < tokens.length; ++i) {
+  for (let i = 0; i < tokens.length; ++i) {
     if (typeof tokens[i] == "string") {
       buffer.push(tokens[i]);
     } else {
@@ -564,7 +561,6 @@ Blockly.utils.wrap = function (text, limit) {
  * @private
  */
 Blockly.utils.wrapLine_ = function (text, limit) {
-  let i;
   if (text.length <= limit) {
     // Short text, no need to wrap.
     return text;
@@ -572,7 +568,7 @@ Blockly.utils.wrapLine_ = function (text, limit) {
   // Split the text into words.
   const words = text.trim().split(/\s+/);
   // Set limit to be the length of the largest word.
-  for (i = 0; i < words.length; i++) {
+  for (let i = 0; i < words.length; i++) {
     if (words[i].length > limit) {
       limit = words[i].length;
     }
@@ -591,7 +587,7 @@ Blockly.utils.wrapLine_ = function (text, limit) {
     // Seed the list with evenly spaced linebreaks.
     const steps = words.length / lineCount;
     let insertedBreaks = 1;
-    for (i = 0; i < words.length - 1; i++) {
+    for (let i = 0; i < words.length - 1; i++) {
       if (insertedBreaks < (i + 1.5) / steps) {
         insertedBreaks++;
         wordBreaks[i] = true;
@@ -616,12 +612,11 @@ Blockly.utils.wrapLine_ = function (text, limit) {
  * @private
  */
 Blockly.utils.wrapScore_ = function (words, wordBreaks, limit) {
-  let i;
   // If this function becomes a performance liability, add caching.
   // Compute the length of each line.
   const lineLengths = [0];
   const linePunctuation = [];
-  for (i = 0; i < words.length; i++) {
+  for (let i = 0; i < words.length; i++) {
     lineLengths[lineLengths.length - 1] += words[i].length;
     if (wordBreaks[i] === true) {
       lineLengths.push(0);
@@ -633,7 +628,7 @@ Blockly.utils.wrapScore_ = function (words, wordBreaks, limit) {
   const maxLength = Math.max.apply(Math, lineLengths);
 
   let score = 0;
-  for (i = 0; i < lineLengths.length; i++) {
+  for (let i = 0; i < lineLengths.length; i++) {
     // Optimize for width.
     // -2 points per char over limit (scaled to the power of 1.5).
     score -= Math.pow(Math.abs(limit - lineLengths[i]), 1.5) * 2;

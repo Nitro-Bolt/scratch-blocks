@@ -20,7 +20,7 @@
 "use strict";
 
 /**  Ensure a block can be instantiated from a JSON definition.  */
-function test_json_minimal() {
+test("json_minimal", () => {
   const BLOCK_TYPE = "test_json_minimal";
 
   const workspace = new Blockly.Workspace();
@@ -33,17 +33,17 @@ function test_json_minimal() {
     ]);
 
     block = new Blockly.Block(workspace, BLOCK_TYPE);
-    assertEquals(BLOCK_TYPE, block.type);
+    assert.strictEqual(block.type, BLOCK_TYPE);
     // TODO: asserts
   } finally {
     block.dispose();
     workspace.dispose();
     delete Blockly.Blocks[BLOCK_TYPE];
   }
-}
+});
 
 /**  Ensure message0 creates an input.  */
-function test_json_message0() {
+test("json_message0", () => {
   const BLOCK_TYPE = "test_json_message0";
   const MESSAGE0 = "message0";
 
@@ -58,20 +58,20 @@ function test_json_message0() {
     ]);
 
     block = new Blockly.Block(workspace, BLOCK_TYPE);
-    assertEquals(1, block.inputList.length);
-    assertEquals(1, block.inputList[0].fieldRow.length);
+    assert.strictEqual(block.inputList.length, 1);
+    assert.strictEqual(block.inputList[0].fieldRow.length, 1);
     const textField = block.inputList[0].fieldRow[0];
-    assertEquals(Blockly.FieldLabel, textField.constructor);
-    assertEquals(MESSAGE0, textField.getText());
+    assert.strictEqual(textField.constructor, Blockly.FieldLabel);
+    assert.strictEqual(textField.getText(), MESSAGE0);
   } finally {
     block && block.dispose();
     workspace.dispose();
     delete Blockly.Blocks[BLOCK_TYPE];
   }
-}
+});
 
 /**  Ensure message1 creates a new input.  */
-function test_json_message1() {
+test("json_message1", () => {
   const BLOCK_TYPE = "test_json_message1";
   const MESSAGE0 = "message0";
   const MESSAGE1 = "message1";
@@ -88,26 +88,26 @@ function test_json_message1() {
     ]);
 
     block = new Blockly.Block(workspace, BLOCK_TYPE);
-    assertEquals(2, block.inputList.length);
+    assert.strictEqual(block.inputList.length, 2);
 
-    assertEquals(1, block.inputList[0].fieldRow.length);
-    var textField = block.inputList[0].fieldRow[0];
-    assertEquals(Blockly.FieldLabel, textField.constructor);
-    assertEquals(MESSAGE0, textField.getText());
+    assert.strictEqual(block.inputList[0].fieldRow.length, 1);
+    let textField = block.inputList[0].fieldRow[0];
+    assert.strictEqual(textField.constructor, Blockly.FieldLabel);
+    assert.strictEqual(textField.getText(), MESSAGE0);
 
-    assertEquals(1, block.inputList[1].fieldRow.length);
-    var textField = block.inputList[1].fieldRow[0];
-    assertEquals(Blockly.FieldLabel, textField.constructor);
-    assertEquals(MESSAGE1, textField.getText());
+    assert.strictEqual(block.inputList[1].fieldRow.length, 1);
+    textField = block.inputList[1].fieldRow[0];
+    assert.strictEqual(textField.constructor, Blockly.FieldLabel);
+    assert.strictEqual(textField.getText(), MESSAGE1);
   } finally {
     block && block.dispose();
     workspace.dispose();
     delete Blockly.Blocks[BLOCK_TYPE];
   }
-}
+});
 
 /**  Ensure message string is dereferenced.  */
-function test_json_message0_i18n() {
+test("json_message0_i18n", () => {
   const BLOCK_TYPE = "test_json_message0_i18n";
   const MESSAGE0 = "%{BKY_MESSAGE}";
   const MESSAGE = "message";
@@ -125,20 +125,20 @@ function test_json_message0_i18n() {
     ]);
 
     block = new Blockly.Block(workspace, BLOCK_TYPE);
-    assertEquals(1, block.inputList.length);
-    assertEquals(1, block.inputList[0].fieldRow.length);
+    assert.strictEqual(block.inputList.length, 1);
+    assert.strictEqual(block.inputList[0].fieldRow.length, 1);
     const textField = block.inputList[0].fieldRow[0];
-    assertEquals(Blockly.FieldLabel, textField.constructor);
-    assertEquals(MESSAGE, textField.getText());
+    assert.strictEqual(textField.constructor, Blockly.FieldLabel);
+    assert.strictEqual(textField.getText(), MESSAGE);
   } finally {
     block && block.dispose(); // Disposes of textField, too.
     workspace.dispose();
     delete Blockly.Blocks[BLOCK_TYPE];
     delete Blockly.Msg["MESSAGE"];
   }
-}
+});
 
-function test_json_dropdown() {
+test("json_dropdown", () => {
   const BLOCK_TYPE = "test_json_dropdown";
   const FIELD_NAME = "FIELD_NAME";
   const LABEL0 = "LABEL0";
@@ -167,26 +167,26 @@ function test_json_dropdown() {
     ]);
 
     block = new Blockly.Block(workspace, BLOCK_TYPE);
-    assertEquals(1, block.inputList.length);
-    assertEquals(1, block.inputList[0].fieldRow.length);
+    assert.strictEqual(block.inputList.length, 1);
+    assert.strictEqual(block.inputList[0].fieldRow.length, 1);
     const dropdown = block.inputList[0].fieldRow[0];
-    assertEquals(dropdown, block.getField(FIELD_NAME));
-    assertEquals(Blockly.FieldDropdown, dropdown.constructor);
-    assertEquals(VALUE0, dropdown.getValue());
+    assert.strictEqual(block.getField(FIELD_NAME), dropdown);
+    assert.strictEqual(dropdown.constructor, Blockly.FieldDropdown);
+    assert.strictEqual(dropdown.getValue(), VALUE0);
 
     const options = dropdown.getOptions();
-    assertEquals(LABEL0, options[0][0]);
-    assertEquals(VALUE0, options[0][1]);
-    assertEquals(LABEL1, options[1][0]);
-    assertEquals(VALUE1, options[1][1]);
+    assert.strictEqual(options[0][0], LABEL0);
+    assert.strictEqual(options[0][1], VALUE0);
+    assert.strictEqual(options[1][0], LABEL1);
+    assert.strictEqual(options[1][1], VALUE1);
   } finally {
     block && block.dispose(); // Disposes of dropdown, too.
     workspace.dispose();
     delete Blockly.Blocks[BLOCK_TYPE];
   }
-}
+});
 
-function test_json_dropdown_image() {
+test("json_dropdown_image", () => {
   const BLOCK_TYPE = "test_json_dropdown";
   const FIELD_NAME = "FIELD_NAME";
   const IMAGE1_ALT_TEXT = "Localized message.";
@@ -234,38 +234,38 @@ function test_json_dropdown_image() {
     ]);
 
     block = new Blockly.Block(workspace, BLOCK_TYPE);
-    assertEquals(1, block.inputList.length);
-    assertEquals(1, block.inputList[0].fieldRow.length);
+    assert.strictEqual(block.inputList.length, 1);
+    assert.strictEqual(block.inputList[0].fieldRow.length, 1);
     const dropdown = block.inputList[0].fieldRow[0];
-    assertEquals(dropdown, block.getField(FIELD_NAME));
-    assertEquals(Blockly.FieldDropdown, dropdown.constructor);
-    assertEquals(VALUE0, dropdown.getValue());
+    assert.strictEqual(block.getField(FIELD_NAME), dropdown);
+    assert.strictEqual(dropdown.constructor, Blockly.FieldDropdown);
+    assert.strictEqual(dropdown.getValue(), VALUE0);
 
     const options = dropdown.getOptions();
     const image0 = options[0][0];
-    assertEquals(IMAGE0.width, image0.width);
-    assertEquals(IMAGE0.height, image0.height);
-    assertEquals(IMAGE0.src, image0.src);
-    assertEquals(IMAGE0.alt, image0.alt);
-    assertEquals(VALUE0, options[0][1]);
+    assert.strictEqual(image0.width, IMAGE0.width);
+    assert.strictEqual(image0.height, IMAGE0.height);
+    assert.strictEqual(image0.src, IMAGE0.src);
+    assert.strictEqual(image0.alt, IMAGE0.alt);
+    assert.strictEqual(options[0][1], VALUE0);
 
     const image1 = options[1][0];
-    assertEquals(IMAGE1.width, image1.width);
-    assertEquals(IMAGE1.height, image1.height);
-    assertEquals(IMAGE1.src, image1.src);
-    assertEquals(IMAGE1.alt, IMAGE1_ALT_TEXT); // Via Msg reference
-    assertEquals(VALUE1, options[1][1]);
+    assert.strictEqual(image1.width, IMAGE1.width);
+    assert.strictEqual(image1.height, IMAGE1.height);
+    assert.strictEqual(image1.src, IMAGE1.src);
+    assert.strictEqual(IMAGE1_ALT_TEXT, IMAGE1.alt); // Via Msg reference
+    assert.strictEqual(options[1][1], VALUE1);
 
     const image2 = options[2][0];
-    assertEquals(IMAGE2.width, image2.width);
-    assertEquals(IMAGE2.height, image2.height);
-    assertEquals(IMAGE2.src, image2.src);
-    assert(image2.alt == null); // No alt specified.
-    assertEquals(VALUE2, options[2][1]);
+    assert.strictEqual(image2.width, IMAGE2.width);
+    assert.strictEqual(image2.height, IMAGE2.height);
+    assert.strictEqual(image2.src, IMAGE2.src);
+    assert.isTrue(image2.alt === null || image2.alt === undefined);
+    assert.strictEqual(options[2][1], VALUE2);
   } finally {
     block && block.dispose(); // Disposes of dropdown, too.
     workspace.dispose();
     delete Blockly.Blocks[BLOCK_TYPE];
     delete Blockly.Msg["ALTTEXT"];
   }
-}
+});

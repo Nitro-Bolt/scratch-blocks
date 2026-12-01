@@ -20,12 +20,7 @@
 
 "use strict";
 
-goog.provide("Blockly.Blocks.motion");
-
-goog.require("Blockly.Blocks");
-goog.require("Blockly.Colours");
-goog.require("Blockly.constants");
-goog.require("Blockly.ScratchBlocks.Extensions");
+import Blockly from "../core/blockly_namespace.js";
 
 Blockly.Blocks["motion_movesteps"] = {
   /**

@@ -23,16 +23,15 @@
  * user to change the shape of a block using a nested blocks editor.
  * @author fraser@google.com (Neil Fraser)
  */
-"use strict";
 
-goog.provide("Blockly.Mutator");
-
-goog.require("Blockly.Bubble");
-goog.require("Blockly.Events.BlockChange");
-goog.require("Blockly.Events.Ui");
-goog.require("Blockly.Icon");
-goog.require("Blockly.WorkspaceSvg");
-goog.require("goog.dom");
+import goog from "../closure-library/closure/goog/base.js";
+import Blockly from "./blockly_namespace.js";
+import "./bubble.js";
+import "./block_events.js";
+import "./ui_events.js";
+import "./icon.js";
+import "./workspace_svg.js";
+import "../closure-library/closure/goog/dom/dom.js";
 
 /**
  * Class for a mutator dialog.
@@ -124,7 +123,7 @@ Blockly.Mutator.prototype.iconClick_ = function (e) {
  * @private
  */
 Blockly.Mutator.prototype.createEditor_ = function () {
-  let quarkXml, i, quarkName;
+  let quarkXml, quarkName;
   /* Create the editor.  Here's the markup that will be generated:
   <svg>
     [Workspace]
@@ -138,7 +137,7 @@ Blockly.Mutator.prototype.createEditor_ = function () {
   // Convert the list of names into a list of XML objects for the flyout.
   if (this.quarkNames_.length) {
     quarkXml = goog.dom.createDom("xml");
-    for (i = 0; (quarkName = this.quarkNames_[i]); i++) {
+    for (let i = 0; (quarkName = this.quarkNames_[i]); i++) {
       quarkXml.appendChild(goog.dom.createDom("block", { type: quarkName }));
     }
   } else {
@@ -254,7 +253,7 @@ Blockly.Mutator.prototype.resizeBubble_ = function () {
  * @param {boolean} visible True if the bubble should be visible.
  */
 Blockly.Mutator.prototype.setVisible = function (visible) {
-  let i, child, margin, x;
+  let child, margin, x;
   if (visible == this.isVisible()) {
     // No change.
     return;
@@ -280,7 +279,7 @@ Blockly.Mutator.prototype.setVisible = function (visible) {
 
     this.rootBlock_ = this.block_.decompose(this.workspace_);
     const blocks = this.rootBlock_.getDescendants(false);
-    for (i = 0; (child = blocks[i]); i++) {
+    for (let i = 0; (child = blocks[i]); i++) {
       child.render();
     }
     // The root block should not be dragable or deletable.
@@ -334,11 +333,11 @@ Blockly.Mutator.prototype.setVisible = function (visible) {
  * @private
  */
 Blockly.Mutator.prototype.workspaceChanged_ = function () {
-  let b, block;
+  let block;
   if (!this.workspace_.isDragging()) {
     const blocks = this.workspace_.getTopBlocks(false);
     const MARGIN = 20;
-    for (b = 0; (block = blocks[b]); b++) {
+    for (let b = 0; (block = blocks[b]); b++) {
       const blockXY = block.getRelativeToSurfaceXY();
       const blockHW = block.getHeightWidth();
       if (blockXY.y + blockHW.height < MARGIN) {
@@ -449,12 +448,3 @@ Blockly.Mutator.reconnect = function (connectionChild, block, inputName) {
   }
   return false;
 };
-
-// Export symbols that would otherwise be renamed by Closure compiler.
-if (!goog.global["Blockly"]) {
-  goog.global["Blockly"] = {};
-}
-if (!goog.global["Blockly"]["Mutator"]) {
-  goog.global["Blockly"]["Mutator"] = {};
-}
-goog.global["Blockly"]["Mutator"]["reconnect"] = Blockly.Mutator.reconnect;
