@@ -60,7 +60,7 @@ jobs:
         run: |
           mkdir -p page/node_modules
           cp -r index.html dist tests media closure-library core blocks blocks_common msg blocks.js page/
-          cp -r node_modules/mocha node_modules/chai page/node_modules/
+          cp -rL node_modules/mocha node_modules/chai page/node_modules/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
