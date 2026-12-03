@@ -300,6 +300,7 @@ Blockly.ScratchBlocks.Extensions.registerAll = function () {
     "sensing",
     "pen",
     "operators",
+    "operators_text",
     "more",
   ];
   // Register functions for all category colours.
