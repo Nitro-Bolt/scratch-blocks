@@ -78,6 +78,14 @@ Blockly.Colours = {
     tertiary: "#389438",
     quaternary: "#389438",
   },
+  // This is not a new category, but rather for differentiation
+  // between operators and text blocks.
+  operators_text: {
+    primary: "#59C059",
+    secondary: "#46B946",
+    tertiary: "#389438",
+    quaternary: "#389438",
+  },
   data: {
     primary: "#FF8C1A",
     secondary: "#FF8000",
