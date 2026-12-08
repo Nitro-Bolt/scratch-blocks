@@ -29,7 +29,6 @@ import Blockly from "./blockly_namespace.js";
 
 /**
  * A dropdown field with a transformation for each option value.
- *
  * A transformation may be a callback with the signature
  * `(block, newValue, oldValue, field)`, or a declarative object accepted by
  * applyTransformationToBlock.
@@ -71,13 +70,11 @@ Blockly.FieldMutatorDropdown.fromJson = function (element) {
 
 /**
  * Apply a declarative transformation to a block.
- *
  * Supported properties are outputShape, outputCheck, previousStatement,
  * nextStatement, inputsInline, disconnectInputs, inputChecks, and inputShadows.
  * inputChecks is keyed by input name. inputShadows values are null to remove a
  * shadow, or an object with an opcode and optional fields object to create a
  * default shadow.
- *
  * @param {!Blockly.Block} block The block to transform.
  * @param {!Object} transformation The declarative transformation.
  * @param {boolean=} opt_isValueChange Whether the selected value just changed.
@@ -139,7 +136,7 @@ Blockly.FieldMutatorDropdown.applyTransformationToBlock = function (
   }
 
   const inputShadows = transformation["inputShadows"];
-  if (inputShadows) {
+  if (inputShadows && !block.isInsertionMarker()) {
     for (const shadowInputName in inputShadows) {
       if (
         !Object.prototype.hasOwnProperty.call(inputShadows, shadowInputName)
