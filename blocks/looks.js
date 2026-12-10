@@ -152,7 +152,7 @@ Blockly.Blocks["looks_show"] = {
       message0: Blockly.Msg.LOOKS_SHOW,
       category: Blockly.Categories.looks,
       extensions: ["colours_looks", "shape_statement"],
-      switches: ["looks_hide"],
+      switches: ["looks_hide", "looks_setvisible"],
     });
   },
 };
@@ -167,7 +167,7 @@ Blockly.Blocks["looks_hide"] = {
       message0: Blockly.Msg.LOOKS_HIDE,
       category: Blockly.Categories.looks,
       extensions: ["colours_looks", "shape_statement"],
-      switches: ["looks_show"],
+      switches: ["looks_show", "looks_setvisible"],
     });
   },
 };
@@ -184,6 +184,46 @@ Blockly.Blocks["looks_hideallsprites"] = {
       message0: Blockly.Msg.LOOKS_HIDEALLSPRITES,
       category: Blockly.Categories.looks,
       extensions: ["colours_looks", "shape_statement"],
+    });
+  },
+};
+
+Blockly.Blocks["looks_setvisible"] = {
+  /**
+   * Set visibility block.
+   * @this Blockly.Block
+   */
+  init: function () {
+    this.jsonInit({
+      message0: Blockly.Msg.LOOKS_SETVISIBLE,
+      args0: [
+        {
+          type: "input_value",
+          name: "SET",
+          check: "Boolean",
+        }
+      ],
+      category: Blockly.Categories.looks,
+      extensions: ["colours_looks", "shape_statement"],
+      switches: [
+        { id: "looks_show", splitInputs: ["SET"] },
+        { id: "looks_hide", splitInputs: ["SET"] }
+      ],
+    });
+  },
+};
+
+Blockly.Blocks["looks_visible"] = {
+  /**
+   * Block to report visibility
+   * @this Blockly.Block
+   */
+  init: function () {
+    this.jsonInit({
+      message0: Blockly.Msg.LOOKS_VISIBLE,
+      category: Blockly.Categories.looks,
+      checkboxInFlyout: true,
+      extensions: ["colours_looks", "output_boolean"],
     });
   },
 };

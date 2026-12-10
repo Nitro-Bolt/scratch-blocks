@@ -151,6 +151,8 @@ Blockly.Blocks.defaultToolbox =
   '<category name="%{BKY_CATEGORY_LOOKS}" id="looks" colour="#9966FF" secondaryColour="#774DCB">' +
   '<block type="looks_show" id="looks_show"></block>' +
   '<block type="looks_hide" id="looks_hide"></block>' +
+  '<block type="looks_setvisible" id="looks_setvisible"></block>' +
+  '<block type="looks_visible" id="looks_visible"></block>' +
   '<block type="looks_switchcostumeto" id="looks_switchcostumeto">' +
   '<value name="COSTUME">' +
   '<shadow type="looks_costume"></shadow>' +
@@ -408,6 +410,7 @@ Blockly.Blocks.defaultToolbox =
   '<block type="sensing_mousex" id="sensing_mousex"></block>' +
   '<block type="sensing_mousey" id="sensing_mousey"></block>' +
   '<block type="sensing_setdragmode" id="sensing_setdragmode"></block>' +
+  '<block type="sensing_setdraggable" id="sensing_setdraggable"></block>' +
   '<block type="sensing_loudness" id="sensing_loudness"></block>' +
   '<block type="sensing_timer" id="sensing_timer"></block>' +
   '<block type="sensing_resettimer" id="sensing_resettimer"></block>' +

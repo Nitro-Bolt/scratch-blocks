@@ -349,6 +349,31 @@ Blockly.Blocks["sensing_setdragmode"] = {
       ],
       category: Blockly.Categories.sensing,
       extensions: ["colours_sensing", "shape_statement"],
+      switches: ["sensing_setdraggable"],
+    });
+  },
+};
+
+Blockly.Blocks["sensing_setdraggable"] = {
+  /**
+   * Block to set drag mode.
+   * @this Blockly.Block
+   */
+  init: function () {
+    this.jsonInit({
+      message0: Blockly.Msg.SENSING_SETDRAGGABLE,
+      args0: [
+        {
+          type: "input_value",
+          name: "SET",
+          check: "Boolean",
+        }
+      ],
+      category: Blockly.Categories.sensing,
+      extensions: ["colours_sensing", "shape_statement"],
+      switches: [
+        { id: "sensing_setdragmode", splitInputs: ["SET"] }
+      ],
     });
   },
 };
