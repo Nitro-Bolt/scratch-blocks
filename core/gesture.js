@@ -197,6 +197,14 @@ Blockly.Gesture = function (e, creatorWorkspace) {
   this.blockDragger_ = null;
 
   /**
+   * Workspace metrics captured before a dragged block can expand the content
+   * bounds, or null when no block drag is active.
+   * @type {?Object}
+   * @private
+   */
+  this.blockDragScrollMetrics_ = null;
+
+  /**
    * The object tracking a workspace or flyout workspace drag, or null if none
    * is in progress.
    * @type {Blockly.WorkspaceDragger}
@@ -276,6 +284,7 @@ Blockly.Gesture.prototype.dispose = function () {
   this.targetBlock_ = null;
   this.startWorkspace_ = null;
   this.flyout_ = null;
+  this.blockDragScrollMetrics_ = null;
 
   if (this.blockDragger_) {
     this.blockDragger_.dispose();
@@ -498,6 +507,7 @@ Blockly.Gesture.prototype.startDraggingBlock_ = function () {
   if (this.startWorkspace_.prepareMultiSelectionForDrag) {
     this.startWorkspace_.prepareMultiSelectionForDrag();
   }
+  this.blockDragScrollMetrics_ = this.startWorkspace_.getMetrics();
   this.blockDragger_ = new Blockly.BlockDragger(
     this.targetBlock_,
     this.startWorkspace_
@@ -666,6 +676,34 @@ Blockly.Gesture.prototype.handleMove = function (e) {
     e.preventDefault();
     e.stopPropagation();
   }
+};
+
+/**
+ * Keep a dragged block under the pointer when its workspace is scrolled.
+ * @param {!Event} e The wheel event that scrolled the workspace.
+ * @param {number} dx The actual horizontal workspace translation in pixels.
+ * @param {number} dy The actual vertical workspace translation in pixels.
+ * @package
+ */
+Blockly.Gesture.prototype.handleWorkspaceScroll = function (e, dx, dy) {
+  if (!this.isDraggingBlock_ || (dx === 0 && dy === 0)) {
+    return;
+  }
+
+  this.mouseDownXY_.x += dx;
+  this.mouseDownXY_.y += dy;
+  this.currentDragDeltaXY_.x -= dx;
+  this.currentDragDeltaXY_.y -= dy;
+  this.blockDragger_.dragBlock(e, this.currentDragDeltaXY_);
+};
+
+/**
+ * Get the workspace metrics captured when this block drag started.
+ * @return {?Object} Stable scroll metrics, or null when not dragging a block.
+ * @package
+ */
+Blockly.Gesture.prototype.getBlockDragScrollMetrics = function () {
+  return this.isDraggingBlock_ ? this.blockDragScrollMetrics_ : null;
 };
 
 /**
@@ -1206,6 +1244,15 @@ Blockly.Gesture.prototype.isDragging = function () {
   return (
     this.isDraggingWorkspace_ || this.isDraggingBlock_ || this.isDraggingBubble_
   );
+};
+
+/**
+ * Whether this gesture is dragging a block.
+ * @return {boolean} True if a block is being dragged.
+ * @package
+ */
+Blockly.Gesture.prototype.isDraggingBlock = function () {
+  return this.isDraggingBlock_;
 };
 
 /**

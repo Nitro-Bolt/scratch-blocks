@@ -540,6 +540,14 @@ Blockly.WorkspaceSvg.prototype.createDom = function (opt_backgroundClass) {
         this,
         this.onMouseWheel_
       );
+      if (this.blockDragSurface_) {
+        Blockly.bindEventWithChecks_(
+          this.blockDragSurface_.getSvgRoot(),
+          "wheel",
+          this,
+          this.onMouseWheel_
+        );
+      }
     }
     // Track mouse position for paste-at-cursor.
     Blockly.bindEventWithChecks_(
@@ -2346,7 +2354,13 @@ Blockly.WorkspaceSvg.prototype.isDraggable = function () {
 Blockly.WorkspaceSvg.prototype.onMouseWheel_ = function (e) {
   // TODO: Remove gesture cancellation and compensate for coordinate skew during
   // zoom.
-  if (this.currentGesture_) {
+  const isDraggingBlock =
+    this.currentGesture_ && this.currentGesture_.isDraggingBlock();
+  if (isDraggingBlock && !this.isInsideBlocksArea(e)) {
+    e.preventDefault();
+    return;
+  }
+  if (this.currentGesture_ && (e.ctrlKey || !isDraggingBlock)) {
     this.currentGesture_.cancel();
   }
 
@@ -2371,8 +2385,10 @@ Blockly.WorkspaceSvg.prototype.onMouseWheel_ = function (e) {
     Blockly.WidgetDiv.hide(true);
     Blockly.DropDownDiv.hideWithoutAnimation();
 
-    let x = this.scrollX - e.deltaX * multiplier;
-    let y = this.scrollY - e.deltaY * multiplier;
+    const oldScrollX = this.scrollX;
+    const oldScrollY = this.scrollY;
+    let x = oldScrollX - e.deltaX * multiplier;
+    let y = oldScrollY - e.deltaY * multiplier;
 
     if (e.shiftKey && e.deltaX === 0) {
       // Scroll horizontally (based on vertical scroll delta)
@@ -2382,10 +2398,70 @@ Blockly.WorkspaceSvg.prototype.onMouseWheel_ = function (e) {
       y = this.scrollY; // Don't scroll vertically
     }
 
-    this.startDragMetrics = this.getMetrics();
-    this.scroll(x, y);
+    if (isDraggingBlock) {
+      const metrics = this.currentGesture_.getBlockDragScrollMetrics();
+      this.scrollDuringBlockDrag_(x, y, metrics);
+      this.currentGesture_.handleWorkspaceScroll(
+        e,
+        this.scrollX - oldScrollX,
+        this.scrollY - oldScrollY
+      );
+    } else {
+      this.startDragMetrics = this.getMetrics();
+      this.scroll(x, y);
+    }
   }
   e.preventDefault();
+};
+
+/**
+ * Scroll while a block is held without letting that block expand the bounds.
+ * Scrollbars are refreshed when the drag ends and workspace resizing resumes.
+ * @param {number} x Target horizontal translation in pixels.
+ * @param {number} y Target vertical translation in pixels.
+ * @param {!Object} metrics Metrics captured when the block drag started.
+ * @private
+ */
+Blockly.WorkspaceSvg.prototype.scrollDuringBlockDrag_ = function (
+  x,
+  y,
+  metrics
+) {
+  if (
+    !metrics ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(metrics.contentLeft) ||
+    !Number.isFinite(metrics.contentTop) ||
+    !Number.isFinite(metrics.contentWidth) ||
+    !Number.isFinite(metrics.contentHeight) ||
+    !Number.isFinite(metrics.viewWidth) ||
+    !Number.isFinite(metrics.viewHeight) ||
+    !Number.isFinite(metrics.absoluteLeft) ||
+    !Number.isFinite(metrics.absoluteTop)
+  ) {
+    return;
+  }
+
+  x = Math.min(x, -metrics.contentLeft);
+  y = Math.min(y, -metrics.contentTop);
+  x = Math.max(
+    x,
+    metrics.viewWidth - metrics.contentLeft - metrics.contentWidth
+  );
+  y = Math.max(
+    y,
+    metrics.viewHeight - metrics.contentTop - metrics.contentHeight
+  );
+
+  this.scrollX = x;
+  this.scrollY = y;
+  x += metrics.absoluteLeft;
+  y += metrics.absoluteTop;
+  this.translate(x, y);
+  if (this.grid_) {
+    this.grid_.moveTo(x, y);
+  }
 };
 
 /**

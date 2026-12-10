@@ -284,6 +284,15 @@ Blockly.BlockDragSurfaceSvg.prototype.getGroup = function () {
 };
 
 /**
+ * Get the SVG element that covers the workspace during a block drag.
+ * @return {!SVGElement} The drag surface SVG element.
+ * @package
+ */
+Blockly.BlockDragSurfaceSvg.prototype.getSvgRoot = function () {
+  return this.SVG_;
+};
+
+/**
  * Get the current blocks on the drag surface, if any (primarily
  * for BlockSvg.getRelativeToSurfaceXY).
  * @return {!Element|undefined} Drag surface block DOM element, or undefined
