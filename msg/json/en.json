@@ -131,7 +131,7 @@
     "LOOKS_SHOW": "show",
     "LOOKS_HIDE": "hide",
     "LOOKS_HIDEALLSPRITES": "hide all sprites",
-    "LOOKS_SETVISIBLE": "set visible to %1",
+    "LOOKS_SETVISIBLE": "set visibility to %1",
     "LOOKS_VISIBLE": "visible?",
     "LOOKS_EFFECT_COLOR": "color",
     "LOOKS_EFFECT_FISHEYE": "fisheye",
