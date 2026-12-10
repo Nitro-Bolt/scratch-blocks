@@ -1773,6 +1773,17 @@ Blockly.WorkspaceSvg.prototype.updateIndividualSelectionOutlines_ =
     }
     this.individualSelectionOutlines_.length = 0;
 
+    // A connected stack is disposed from the root down. During that process a
+    // child can still belong to this workspace after its root has been detached.
+    // Remove those transient selections before asking the root for its position.
+    for (let i = this.selectedIndividualBlocks_.length - 1; i >= 0; i--) {
+      const block = this.selectedIndividualBlocks_[i];
+      const root = block.workspace === this ? block.getRootBlock() : null;
+      if (!root || root.workspace !== this) {
+        this.selectedIndividualBlocks_.splice(i, 1);
+      }
+    }
+
     const roots = [];
     const outlines = [];
     for (let i = 0; i < this.selectedIndividualBlocks_.length; i++) {
@@ -1839,10 +1850,35 @@ Blockly.WorkspaceSvg.prototype.toggleIndividualBlockSelection = function (
   this.updateIndividualSelectionOutlines_();
 };
 
-/** Disconnect edges between individually selected and unselected blocks. */
+/** Detach individually selected blocks and heal statement stacks left behind. */
 Blockly.WorkspaceSvg.prototype.prepareMultiSelectionForDrag = function () {
   const selected = this.selectedIndividualBlocks_;
   if (!selected.length) return;
+  const gaps = [];
+  for (let i = 0; i < selected.length; i++) {
+    const firstBlock = selected[i];
+    const previousBlock = firstBlock.getPreviousBlock();
+    if (
+      !firstBlock.previousConnection ||
+      !previousBlock ||
+      previousBlock.isShadow() ||
+      selected.indexOf(previousBlock) !== -1
+    ) {
+      continue;
+    }
+    let lastBlock = firstBlock;
+    let nextBlock = lastBlock.getNextBlock();
+    while (nextBlock && selected.indexOf(nextBlock) !== -1) {
+      lastBlock = nextBlock;
+      nextBlock = lastBlock.getNextBlock();
+    }
+    if (nextBlock && !nextBlock.isShadow()) {
+      gaps.push({
+        before: firstBlock.previousConnection.targetConnection,
+        after: lastBlock.nextConnection.targetConnection,
+      });
+    }
+  }
   for (let i = 0; i < selected.length; i++) {
     const connections = selected[i].getConnections_();
     for (let j = 0; j < connections.length; j++) {
@@ -1856,6 +1892,11 @@ Blockly.WorkspaceSvg.prototype.prepareMultiSelectionForDrag = function () {
       ) {
         connection.disconnect();
       }
+    }
+  }
+  for (let i = 0; i < gaps.length; i++) {
+    if (!gaps[i].before.isConnected() && !gaps[i].after.isConnected()) {
+      gaps[i].before.connect(gaps[i].after);
     }
   }
   this.updateIndividualSelectionOutlines_();
@@ -1979,9 +2020,11 @@ Blockly.WorkspaceSvg.prototype.refreshMultiSelection = function () {
  * @private
  */
 Blockly.WorkspaceSvg.prototype.clearSelectionFromDocument_ = function (e) {
+  const widgetDiv = Blockly.WidgetDiv.DIV;
   if (
     (this.selectedBlocks_.length || this.selectedIndividualBlocks_.length) &&
     this.isVisible() &&
+    (!widgetDiv || !widgetDiv.contains(/** @type {!Node} */ (e.target))) &&
     !this.getParentSvg().contains(/** @type {!Node} */ (e.target))
   ) {
     this.clearMultiSelection();
