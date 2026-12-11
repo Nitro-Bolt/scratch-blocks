@@ -411,6 +411,7 @@ Blockly.Blocks.defaultToolbox =
   '<block type="sensing_mousey" id="sensing_mousey"></block>' +
   '<block type="sensing_setdragmode" id="sensing_setdragmode"></block>' +
   '<block type="sensing_setdraggable" id="sensing_setdraggable"></block>' +
+  '<block type="sensing_getdraggable" id="sensing_getdraggable"></block>' +
   '<block type="sensing_loudness" id="sensing_loudness"></block>' +
   '<block type="sensing_timer" id="sensing_timer"></block>' +
   '<block type="sensing_resettimer" id="sensing_resettimer"></block>' +

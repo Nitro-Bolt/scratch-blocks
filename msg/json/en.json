@@ -290,6 +290,7 @@
     "SENSING_SETDRAGMODE_DRAGGABLE": "draggable",
     "SENSING_SETDRAGMODE_NOTDRAGGABLE": "not draggable",
     "SENSING_SETDRAGGABLE": "set draggable to %1",
+    "SENSING_GETDRAGGABLE": "draggable?",
     "SENSING_LOUDNESS": "loudness",
     "SENSING_LOUD": "loud?",
     "SENSING_TIMER": "timer",
