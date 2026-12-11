@@ -342,6 +342,7 @@ Blockly.Msg.SENSING_SETDRAGMODE = 'set drag mode %1';
 Blockly.Msg.SENSING_SETDRAGMODE_DRAGGABLE = 'draggable';
 Blockly.Msg.SENSING_SETDRAGMODE_NOTDRAGGABLE = 'not draggable';
 Blockly.Msg.SENSING_SETDRAGGABLE = 'set draggable to %1';
+Blockly.Msg.SENSING_GETDRAGGABLE = 'draggable?';
 Blockly.Msg.SENSING_LOUDNESS = 'loudness';
 Blockly.Msg.SENSING_LOUD = 'loud?';
 Blockly.Msg.SENSING_TIMER = 'timer';

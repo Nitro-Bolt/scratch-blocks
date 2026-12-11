@@ -378,6 +378,21 @@ Blockly.Blocks["sensing_setdraggable"] = {
   },
 };
 
+Blockly.Blocks["sensing_getdraggable"] = {
+  /**
+   * Block to report if the sprite is draggable.
+   * @this Blockly.Block
+   */
+  init: function () {
+    this.jsonInit({
+      message0: Blockly.Msg.SENSING_GETDRAGGABLE,
+      category: Blockly.Categories.sensing,
+      checkboxInFlyout: true,
+      extensions: ["colours_sensing", "output_boolean"],
+    });
+  },
+};
+
 Blockly.Blocks["sensing_loudness"] = {
   /**
    * Block to report loudness
