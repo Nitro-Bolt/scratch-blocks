@@ -1403,7 +1403,7 @@ Blockly.BlockSvg.prototype.computeRightEdge_ = function (
     (this.previousConnection || this.nextConnection)
   ) {
     // Blocks with notches
-    edge = Math.max(edge, Blockly.BlockSvg.MIN_BLOCK_X + (this.isDualBlock() ? this.edgeShapeWidth_ : 0));
+    edge = Math.max(edge, Blockly.BlockSvg.MIN_BLOCK_X);
   } else if (this.shouldRenderOutputShape()) {
     if (
       !this.canDuplicateOnDrag() &&
