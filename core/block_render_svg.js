@@ -24,6 +24,7 @@
  */
 "use strict";
 
+import goog from "../closure-library/closure/goog/base.js";
 import Blockly from "./blockly_namespace.js";
 
 // UI constants for rendering blocks.
@@ -676,7 +677,7 @@ Blockly.BlockSvg.prototype.updateColour = function () {
   this.svgPath_.setAttribute("stroke", strokeColour);
 
   // Render block fill
-  if (this.isGlowingBlock_ || renderShadowed) {
+  if (renderShadowed) {
     let ownLook = false;
     if (renderShadowed) {
       let fieldCount = 0;
@@ -703,6 +704,12 @@ Blockly.BlockSvg.prototype.updateColour = function () {
   } else {
     fillColour = this.getColour();
   }
+  if (this.isGlowingBlock_) {
+    fillColour = goog.color.rgbArrayToHex(
+      goog.color.lighten(goog.color.hexToRgb(this.getColour()), 0.4)
+    );
+  }
+
   this.svgPath_.setAttribute("fill", fillColour);
 
   // Render opacity
