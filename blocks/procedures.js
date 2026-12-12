@@ -394,7 +394,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function (
   // Split the proc into components, by arguments and the internal %l label
   // delimiter (ignoring escaped percent signs). The delimiter keeps adjacent
   // labels separate while inputs are being rearranged in the declaration UI.
-  let procComponents = this.procCode_.split(/(?=[^\\]%[nbdoasclmr])/);
+  let procComponents = this.procCode_.split(/(?=[^\\]%[nbdoasflmc])/);
   procComponents = procComponents.map(function (c) {
     return c.trim(); // Strip whitespace.
   });
@@ -406,7 +406,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function (
     if (component.substring(0, 1) == "%" && component.substring(1, 2) != "l") {
       const argumentType = component.substring(1, 2);
       if (
-        !["n", "b", "d", "o", "a", "s", "c", "m", "r"].includes(argumentType)
+        !["n", "b", "d", "o", "a", "s", "f", "m", "c"].includes(argumentType)
       ) {
         throw new Error(
           "Found an custom procedure with an invalid type: " + argumentType
@@ -416,7 +416,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function (
 
       const id = this.argumentIds_[argumentCount];
 
-      if (argumentType === "c") {
+      if (argumentType === "f") {
         input = this.appendStatementInput(id).setCheck(
           this.type == "procedures_prototype"
             ? "argumentReporterCommand"
@@ -430,7 +430,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function (
           input.setCheck("Object");
         } else if (argumentType == "a") {
           input.setCheck("Array");
-        } else if (argumentType == "r") {
+        } else if (argumentType == "c") {
           input.setCheck("Colour");
         } else if (
           argumentType == "d" &&
@@ -572,7 +572,7 @@ Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function (type) {
       fieldName = "CHECKBOX";
       fieldValue = "FALSE";
       break;
-    case "r":
+    case "c":
       shadowType = "colour_picker";
       fieldName = "COLOUR";
       fieldValue = "#ff0000";
@@ -589,7 +589,7 @@ Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function (type) {
  * Create a new shadow block and attach it to the given input.
  * @param {!Blockly.Input} input The value input to attach a block to.
  * @param {string} argumentType One of 'd' (dropdown), 'm' (multiline text),
- *     'n' (number), 'r' (color), or 's' (string).
+ *     'n' (number), 'c' (color), or 's' (string).
  * @private
  * @this Blockly.Block
  */
@@ -599,13 +599,13 @@ Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function (
   _dropdownOptions
 ) {
   let newBlock;
-  if (["n", "d", "s", "m", "r"].includes(argumentType)) {
+  if (["n", "d", "s", "m", "c"].includes(argumentType)) {
     const blockType = {
       n: "math_number",
       s: "text",
       m: "text_multiline",
       d: "procedures_dropdown",
-      r: "colour_picker",
+      c: "colour_picker",
     }[argumentType];
     Blockly.Events.disable();
     try {
@@ -621,7 +621,7 @@ Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function (
         case "m":
           newBlock.setFieldValue("", "TEXT");
           break;
-        case "r":
+        case "c":
           newBlock.setFieldValue("#ff0000", "COLOUR");
           break;
       }
@@ -668,9 +668,9 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentReporter_ = function (
     blockType = "argument_reporter_object";
   } else if (argumentType == "a") {
     blockType = "argument_reporter_array";
-  } else if (argumentType == "r") {
-    blockType = "argument_reporter_color";
   } else if (argumentType == "c") {
+    blockType = "argument_reporter_color";
+  } else if (argumentType == "f") {
     blockType = "argument_reporter_statement";
   }
   Blockly.Events.disable();
@@ -682,7 +682,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentReporter_ = function (
       newBlock.initSvg();
       newBlock.render(false);
     }
-    if (argumentType === "c") {
+    if (argumentType === "f") {
       newBlock.setPreviousStatement(true, "argumentReporterCommand");
       newBlock.setNextStatement(true, "argumentReporterCommand");
     }
@@ -763,10 +763,10 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnCaller_ = function (
   if (connectionMap && oldBlock) {
     // Reattach the old block and shadow DOM.
     connectionMap[input.name] = null;
-    if (type == "c") oldBlock.previousConnection.connect(input.connection);
+    if (type == "f") oldBlock.previousConnection.connect(input.connection);
     else oldBlock.outputConnection.connect(input.connection);
     if (
-      ["s", "m", "n", "b", "d", "r"].includes(type) &&
+      ["s", "m", "n", "b", "d", "c"].includes(type) &&
       this.generateShadows_
     ) {
       const shadowDom = oldShadow || this.buildShadowDom_(type);
@@ -820,7 +820,7 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnPrototype_ = function (
   }
 
   // Attach the block.
-  if (type == "c") {
+  if (type == "f") {
     input.connection.connect(argumentReporter.previousConnection);
   } else input.connection.connect(argumentReporter.outputConnection);
 };
@@ -878,7 +878,7 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnDeclaration_ = function (
   }
 
   // Attach the block.
-  if (type == "c") input.connection.connect(argumentEditor.previousConnection);
+  if (type == "f") input.connection.connect(argumentEditor.previousConnection);
   else input.connection.connect(argumentEditor.outputConnection);
 };
 
@@ -911,10 +911,10 @@ Blockly.ScratchBlocks.ProcedureUtils.checkOldTypeMatches_ = function (
   if (type == "a" && oldBlock.type == "argument_reporter_array") {
     return true;
   }
-  if (type == "r" && oldBlock.type == "argument_reporter_color") {
+  if (type == "c" && oldBlock.type == "argument_reporter_color") {
     return true;
   }
-  if (type == "c" && oldBlock.type == "argument_reporter_statement") {
+  if (type == "f" && oldBlock.type == "argument_reporter_statement") {
     return true;
   }
   return false;
@@ -948,11 +948,11 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentEditor_ = function (
       newBlock = this.workspace.newBlock("argument_editor_object");
     } else if (argumentType == "a") {
       newBlock = this.workspace.newBlock("argument_editor_array");
-    } else if (argumentType == "r") {
+    } else if (argumentType == "c") {
       newBlock = this.workspace.newBlock("argument_editor_color");
     } else if (argumentType == "d") {
       newBlock = this.workspace.newBlock("argument_editor_dropdown");
-    } else if (argumentType == "c") {
+    } else if (argumentType == "f") {
       newBlock = this.workspace.newBlock("argument_editor_statement");
     }
     newBlock.setFieldValue(displayName, "TEXT");
@@ -1004,7 +1004,7 @@ Blockly.ScratchBlocks.ProcedureUtils.updateDeclarationProcCode_ = function (
       } else if (target.type == "argument_editor_array") {
         this.procCode_ += "%a";
       } else if (target.type == "argument_editor_color") {
-        this.procCode_ += "%r";
+        this.procCode_ += "%c";
       } else if (target.type == "argument_editor_dropdown") {
         this.procCode_ += "%d";
         const options = target.inputList[0].fieldRow[0].getOptions();
@@ -1018,7 +1018,7 @@ Blockly.ScratchBlocks.ProcedureUtils.updateDeclarationProcCode_ = function (
       target = input.connection.targetBlock();
       this.displayNames_.push(target.getFieldValue("TEXT"));
       this.argumentIds_.push(input.name);
-      this.procCode_ += "%c";
+      this.procCode_ += "%f";
     } else {
       throw new Error(
         "Unexpected input type on a procedure mutator root: " + input.type
@@ -1307,7 +1307,7 @@ Blockly.ScratchBlocks.ProcedureUtils.addArrayExternal = function () {
 Blockly.ScratchBlocks.ProcedureUtils.addColorExternal = function () {
   const selectedIndex = this.getSelectedInputIndex_();
   Blockly.WidgetDiv.hide(true);
-  this.procCode_ = this.procCode_ + " %r";
+  this.procCode_ = this.procCode_ + " %c";
   this.displayNames_.push(this.getUniqueArgumentName_("color"));
   this.argumentIds_.push(Blockly.utils.genUid());
   this.argumentDefaults_.push("#ff0000");
@@ -1322,7 +1322,7 @@ Blockly.ScratchBlocks.ProcedureUtils.addColorExternal = function () {
 Blockly.ScratchBlocks.ProcedureUtils.addStatementExternal = function () {
   const selectedIndex = this.getSelectedInputIndex_();
   Blockly.WidgetDiv.hide(true);
-  this.procCode_ = this.procCode_ + " %c";
+  this.procCode_ = this.procCode_ + " %f";
   this.displayNames_.push(this.getUniqueArgumentName_("statement"));
   this.argumentIds_.push("SUBSTACK" + Blockly.utils.genUid());
   this.argumentDefaults_.push("");
