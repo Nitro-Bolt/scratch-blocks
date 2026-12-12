@@ -1150,7 +1150,8 @@ Blockly.ContextMenu.blockTypeToPretty = function (id, opt_block) {
     return opt_block.toString(
       50 /*opt_maxLength*/,
       null /*opt_emptyToken*/,
-      true /*opt_showImageAlts*/
+      true /*opt_showImageAlts*/,
+      true /*opt_showChildren*/
     );
   }
   
@@ -1174,7 +1175,8 @@ Blockly.ContextMenu.blockTypeToPretty = function (id, opt_block) {
       prettyText = tempBlock.toString(
         50 /*opt_maxLength*/,
         null /*opt_emptyToken*/,
-        true /*opt_showImageAlts*/
+        true /*opt_showImageAlts*/,
+        true /*opt_showChildren*/
       );
     }
   } catch (err) {
