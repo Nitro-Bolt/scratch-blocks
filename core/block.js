@@ -1345,17 +1345,21 @@ Blockly.Block.prototype.setCollapsed = function (collapsed) {
  * @param {string=} opt_emptyToken The placeholder string used to denote an
  *     empty field. If not specified, '?' is used.
  * @param {boolean=} opt_showImageAlts Whether to show the alt text of icons.
+ * @param {boolean=} opt_showChildren Whether to show the text of children blocks.
  * @return {string} Text of block.
  */
 Blockly.Block.prototype.toString = function (
   opt_maxLength,
   opt_emptyToken,
-  opt_showImageAlts
+  opt_showImageAlts,
+  opt_showChildren
 ) {
   let input, field;
   let text = [];
   const emptyFieldPlaceholder = opt_emptyToken || "?";
   const showImageAlts = opt_showImageAlts != null ? opt_showImageAlts : true;
+  const showChildren = opt_showChildren != null ? opt_showChildren : true;
+
   if (this.collapsed_) {
     text.push(this.getInput("_TEMP_COLLAPSED_INPUT").fieldRow[0].text_);
   } else {
@@ -1369,13 +1373,17 @@ Blockly.Block.prototype.toString = function (
         }
       }
       if (input.connection) {
-        const child = input.connection.targetBlock();
-        if (child) {
-          text.push(
-            child.toString(undefined, emptyFieldPlaceholder, showImageAlts)
-          );
-        } else if (text[text.length - 1] != "...") {
+        if (!showChildren) {
           text.push("...");
+        } else {
+          const child = input.connection.targetBlock();
+          if (child) {
+            text.push(
+              child.toString(undefined, emptyFieldPlaceholder, showImageAlts, showChildren)
+            );
+          } else if (text[text.length - 1] != "...") {
+            text.push("...");
+          }
         }
       }
     }
