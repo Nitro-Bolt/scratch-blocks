@@ -1145,7 +1145,15 @@ Blockly.ContextMenu.workspaceCleanupUnusedVarsOption = function (
 
 Blockly.ContextMenu.prettyNameCache = {};
 
-Blockly.ContextMenu.blockTypeToPretty = function (id) {
+Blockly.ContextMenu.blockTypeToPretty = function (id, opt_block) {
+  if (opt_block && opt_block.toString) {
+    return opt_block.toString(
+      50 /*opt_maxLength*/,
+      null /*opt_emptyToken*/,
+      true /*opt_showImageAlts*/
+    );
+  }
+  
   if (Blockly.ContextMenu.prettyNameCache[id]) {
     return Blockly.ContextMenu.prettyNameCache[id];
   }
@@ -1166,7 +1174,7 @@ Blockly.ContextMenu.blockTypeToPretty = function (id) {
       prettyText = tempBlock.toString(
         50 /*opt_maxLength*/,
         null /*opt_emptyToken*/,
-        false /*opt_showImageAlts*/
+        true /*opt_showImageAlts*/
       );
     }
   } catch (err) {
