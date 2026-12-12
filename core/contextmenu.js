@@ -1145,6 +1145,42 @@ Blockly.ContextMenu.workspaceCleanupUnusedVarsOption = function (
 
 Blockly.ContextMenu.prettyNameCache = {};
 
+Blockly.ContextMenu.blockTypeToPretty = function (id) {
+  if (Blockly.ContextMenu.prettyNameCache[id]) {
+    return Blockly.ContextMenu.prettyNameCache[id];
+  }
+
+  const blockDef = Blockly.Blocks[id];
+  if (!blockDef) {
+    return id.split("_").slice(1).join(" ");
+  }
+
+  let prettyText = "";
+  let tempWorkspace = null;
+  let tempBlock = null;
+
+  try {
+    tempWorkspace = new Blockly.Workspace();
+    tempBlock = tempWorkspace.newBlock(id);
+    if (tempBlock) {
+      prettyText = tempBlock.toString(
+        50 /*opt_maxLength*/,
+        null /*opt_emptyToken*/,
+        false /*opt_showImageAlts*/
+      );
+    }
+  } catch (err) {
+    console.warn(`Could not resolve block text for: ${id}`, err);
+  } finally {
+    if (tempBlock) tempBlock.dispose(false);
+    if (tempWorkspace) tempWorkspace.dispose();
+  }
+
+  const result = prettyText || id.split("_").slice(1).join(" ");
+  Blockly.ContextMenu.prettyNameCache[id] = result;
+  return result;
+}
+
 /**
  * Make context menu options for switching this block to another type.
  * @param {!Blockly.BlockSvg} block The block where the right-click originated.
@@ -1159,42 +1195,6 @@ Blockly.ContextMenu.blockSwitchOption = function (block) {
   }
 
   const options = [];
-
-  function maybePretty(id) {
-    if (Blockly.ContextMenu.prettyNameCache[id]) {
-      return Blockly.ContextMenu.prettyNameCache[id];
-    }
-
-    const blockDef = Blockly.Blocks[id];
-    if (!blockDef) {
-      return id.split("_").slice(1).join(" ");
-    }
-
-    let prettyText = "";
-    let tempWorkspace = null;
-    let tempBlock = null;
-
-    try {
-      tempWorkspace = new Blockly.Workspace();
-      tempBlock = tempWorkspace.newBlock(id);
-      if (tempBlock) {
-        prettyText = tempBlock.toString(
-          50 /*opt_maxLength*/,
-          null /*opt_emptyToken*/,
-          false /*opt_showImageAlts*/
-        );
-      }
-    } catch (err) {
-      console.warn(`Could not resolve block text for: ${id}`, err);
-    } finally {
-      if (tempBlock) tempBlock.dispose(false);
-      if (tempWorkspace) tempWorkspace.dispose();
-    }
-
-    const result = prettyText || id.split("_").slice(1).join(" ");
-    Blockly.ContextMenu.prettyNameCache[id] = result;
-    return result;
-  }
 
   function getShadowFieldName(shadowType) {
     if (shadowType === "text") return "TEXT";
@@ -1223,7 +1223,7 @@ Blockly.ContextMenu.blockSwitchOption = function (block) {
     }
 
     options.push({
-      text: Blockly.Msg.SWITCH_BLOCK.replace("%1", maybePretty(targetType)),
+      text: Blockly.Msg.SWITCH_BLOCK.replace("%1", Blockly.ContextMenu.blockTypeToPretty(targetType)),
       enabled: true,
       separator: options.length === 0,
       callback: function () {
