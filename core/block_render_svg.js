@@ -765,7 +765,7 @@ Blockly.BlockSvg.prototype.updateColour = function () {
               "http://www.w3.org/1999/xlink",
               "xlink:href",
               Blockly.mainWorkspace.options.pathToMedia +
-                "dropdown-arrow-dark.svg"
+                (darkText ? "dropdown-arrow-dark.svg" : "dropdown-arrow.svg")
             );
           }
         } else {
