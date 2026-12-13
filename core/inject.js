@@ -89,7 +89,6 @@ Blockly.inject = function (container, opt_options) {
  * @private
  */
 Blockly.createDom_ = function (container, options) {
-  let componentTransfer;
   // Sadly browsers (Chrome vs Firefox) are currently inconsistent in laying
   // out content in RTL mode.  Therefore Blockly forces the use of LTR,
   // then manually positions content in RTL as needed.
@@ -136,8 +135,6 @@ Blockly.createDom_ = function (container, options) {
   // https://github.com/google/blockly/commit/144be4d49f36fdba260a26edbd170ae75bbc37a6
   const rnd = String(Math.random()).substring(2);
 
-  // Using a dilate distorts the block shape.
-  // Instead use a gaussian blur, and then set all alpha to 1 with a transfer.
   const stackGlowFilter = Blockly.utils.createSvgElement(
     "filter",
     {
@@ -150,26 +147,14 @@ Blockly.createDom_ = function (container, options) {
     defs
   );
   options.stackGlowBlur = Blockly.utils.createSvgElement(
-    "feGaussianBlur",
+    "feMorphology",
     {
-      in: "SourceGraphic",
-      stdDeviation: Blockly.Colours.stackGlowSize,
+      in: "SourceAlpha",
+      operator: "dilate",
+      radius: Blockly.Colours.stackGlowSize,
+      result: "outBlur",
     },
     stackGlowFilter
-  );
-  // Set all gaussian blur pixels to 1 opacity before applying flood
-  componentTransfer = Blockly.utils.createSvgElement(
-    "feComponentTransfer",
-    { result: "outBlur" },
-    stackGlowFilter
-  );
-  Blockly.utils.createSvgElement(
-    "feFuncA",
-    {
-      type: "table",
-      tableValues: "0" + " 1".repeat(16),
-    },
-    componentTransfer
   );
   // Color the highlight
   Blockly.utils.createSvgElement(
@@ -222,7 +207,7 @@ Blockly.createDom_ = function (container, options) {
     replacementGlowFilter
   );
   // Set all gaussian blur pixels to 1 opacity before applying flood
-  componentTransfer = Blockly.utils.createSvgElement(
+  const componentTransfer = Blockly.utils.createSvgElement(
     "feComponentTransfer",
     { result: "outBlur" },
     replacementGlowFilter
