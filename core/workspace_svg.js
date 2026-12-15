@@ -3097,9 +3097,11 @@ Blockly.WorkspaceSvg.prototype.scrollCenter = function () {
 /**
  * Scroll the workspace to center on the given block.
  * @param {?string} id ID of block center on.
+ * @param {?number} offsetX Amount to offset the block in the X axis from the center.
+ * @param {?number} offsetY Amount to offset the block in the Y axis from the center.
  * @public
  */
-Blockly.WorkspaceSvg.prototype.centerOnBlock = function (id) {
+Blockly.WorkspaceSvg.prototype.centerOnBlock = function (id, offsetX, offsetY) {
   if (!this.scrollbar) {
     console.warn("Tried to scroll a non-scrollable workspace.");
     return;
@@ -3112,10 +3114,9 @@ Blockly.WorkspaceSvg.prototype.centerOnBlock = function (id) {
 
   // XY is in workspace coordinates.
   const xy = block.getRelativeToSurfaceXY();
-  // Height/width is in workspace units.
-  const heightWidth = block.getHeightWidth();
+  const heightWidth = {height: block.height, width: block.width};
 
-  // Find the enter of the block in workspace units.
+  // Find the center of the block in workspace units.
   const blockCenterY = xy.y + heightWidth.height / 2;
 
   // In RTL the block's position is the top right of the block, not top left.
@@ -3142,8 +3143,8 @@ Blockly.WorkspaceSvg.prototype.centerOnBlock = function (id) {
   const halfViewHeight = metrics.viewHeight / 2;
 
   // Put the block in the center of the visible workspace instead.
-  const scrollToCenterX = scrollToBlockX - halfViewWidth;
-  const scrollToCenterY = scrollToBlockY - halfViewHeight;
+  const scrollToCenterX = (scrollToBlockX - halfViewWidth) - offsetX;
+  const scrollToCenterY = (scrollToBlockY - halfViewHeight) - offsetY;
 
   Blockly.hideChaff();
   this.scrollbar.set(scrollToCenterX, scrollToCenterY);
