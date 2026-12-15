@@ -1373,7 +1373,7 @@ Blockly.Block.prototype.toString = function (
         }
       }
       if (input.connection) {
-        if (!showChildren) {
+        if (!showChildren && this.type !== "procedures_definition") {
           text.push("...");
         } else {
           const child = input.connection.targetBlock();
