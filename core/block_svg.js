@@ -368,17 +368,17 @@ Blockly.BlockSvg.prototype.setParent = function (newParent) {
         // palette. XML loading creates and connects them after the caller's
         // mutation has rendered, so inherit every colour at connection time.
         this.setColour(
-          newParent.getColour(),
-          newParent.getColourSecondary(),
-          newParent.getColourTertiary(),
-          newParent.getColourQuaternary()
+          newParent.getBaseColour(),
+          newParent.getBaseColourSecondary(),
+          newParent.getBaseColourTertiary(),
+          newParent.getBaseColourQuaternary()
         );
       } else {
         this.setColour(
-          this.getColour(),
-          this.getColourSecondary(),
-          newParent.getColourTertiary(),
-          this.getColourQuaternary()
+          this.getBaseColour(),
+          this.getBaseColourSecondary(),
+          newParent.getBaseColourTertiary(),
+          this.getBaseColourQuaternary()
         );
       }
     }

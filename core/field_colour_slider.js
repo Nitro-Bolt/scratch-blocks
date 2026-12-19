@@ -130,8 +130,8 @@ Blockly.FieldColourSlider.prototype.setValue = function (colour) {
     this.sourceBlock_.setColour(
       colour,
       colour,
-      this.sourceBlock_.getColourTertiary(),
-      this.sourceBlock_.getColourQuaternary()
+      this.sourceBlock_.getBaseColourTertiary(),
+      this.sourceBlock_.getBaseColourQuaternary()
     );
   }
   this.updateSliderHandles_();

@@ -26,6 +26,7 @@
 
 import goog from "../closure-library/closure/goog/base.js";
 import Blockly from "./blockly_namespace.js";
+import "./block_themes.js";
 
 // UI constants for rendering blocks.
 /**
@@ -739,6 +740,9 @@ Blockly.BlockSvg.prototype.updateColour = function () {
   let labelContrastThreshold = Blockly.LABEL_CONTRAST_THRESHOLD;
   if (labelContrastThreshold === null || labelContrastThreshold === void 0) {
     labelContrastThreshold = 190;
+  }
+  if (Blockly.BlockSvg.Themes.current === Blockly.BlockSvg.Themes.HIGH_CONTRAST) {
+    labelContrastThreshold /= 2;
   }
   const darkText = !Blockly.SystemColourPicker.isDark(
     fillColour,
