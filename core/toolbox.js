@@ -27,6 +27,7 @@ import goog from "../closure-library/closure/goog/base.js";
 import Blockly from "./blockly_namespace.js";
 import "./ui_events.js";
 import "./touch.js";
+import "./block_themes.js";
 import "./flyout_vertical.js";
 import "../closure-library/closure/goog/dom/dom.js";
 import "../closure-library/closure/goog/dom/tagname.js";
@@ -705,8 +706,8 @@ Blockly.Toolbox.Category.prototype.createDom = function () {
     this.bubble_ = goog.dom.createDom("div", {
       class: "scratchCategoryItemBubble",
     });
-    this.bubble_.style.backgroundColor = this.colour_;
-    this.bubble_.style.borderColor = this.secondaryColour_;
+    this.bubble_.style.backgroundColor = Blockly.BlockSvg.applyTheme(this.colour_, "primary");
+    this.bubble_.style.borderColor = Blockly.BlockSvg.applyTheme(this.secondaryColour_, "tertiary");
   }
   this.item_.appendChild(this.bubble_);
   this.item_.appendChild(this.label_);

@@ -366,7 +366,7 @@ Blockly.FieldMatrix.prototype.showEditor_ = function () {
   // Button to clear matrix
   const clearButtonDiv = document.createElement("div");
   clearButtonDiv.className = "scratchMatrixButtonDiv";
-  const clearButton = this.createButton_(this.sourceBlock_.colourSecondary_);
+  const clearButton = this.createButton_(this.sourceBlock_.getColourSecondary());
   clearButtonDiv.appendChild(clearButton);
   // Button to fill matrix
   const fillButtonDiv = document.createElement("div");
@@ -454,9 +454,9 @@ Blockly.FieldMatrix.prototype.updateMatrix_ = function () {
       this.fillMatrixNode_(
         this.ledButtons_,
         i,
-        this.sourceBlock_.colourSecondary_
+        this.sourceBlock_.getColourSecondary()
       );
-      this.fillMatrixNode_(this.ledThumbNodes_, i, this.sourceBlock_.colour_);
+      this.fillMatrixNode_(this.ledThumbNodes_, i, this.sourceBlock_.getColour());
     } else {
       this.fillMatrixNode_(this.ledButtons_, i, "#FFFFFF");
       this.fillMatrixNode_(this.ledThumbNodes_, i, "#FFFFFF");
