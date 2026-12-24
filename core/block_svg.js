@@ -790,7 +790,7 @@ Blockly.BlockSvg.prototype.showContextMenu_ = function (e) {
     menuOptions.push.apply(menuOptions, switchOptions);
   }
 
-  if (!block.isInFlyout && !this.workspace.options.disableInspectBlock) {
+  if (!block.isInFlyout && this.workspace.options.enableInspectBlock) {
     menuOptions.push(Blockly.ContextMenu.blockInspectOption(this));
   }
 
