@@ -41,6 +41,7 @@ import "./workspace.js";
  * @return {!Array.<!Element>} Array of XML block elements.
  */
 Blockly.DataCategory = function (workspace) {
+  const vanilla = Blockly.DataCategory.vanillaPalette;
   let firstVariable;
   let variableModelList = workspace.getVariablesOfType("");
   variableModelList.sort(Blockly.VariableModel.compareByName);
@@ -80,7 +81,9 @@ Blockly.DataCategory = function (workspace) {
     Blockly.DataCategory.addAddToList(xmlList, firstVariable);
     Blockly.DataCategory.addSep(xmlList);
     Blockly.DataCategory.addDeleteOfList(xmlList, firstVariable);
-    // Blockly.DataCategory.addDeleteAllOfList(xmlList, firstVariable);
+    if (vanilla) {
+      Blockly.DataCategory.addDeleteAllOfList(xmlList, firstVariable);
+    }
     Blockly.DataCategory.addInsertAtList(xmlList, firstVariable);
     Blockly.DataCategory.addReplaceItemOfList(xmlList, firstVariable);
     Blockly.DataCategory.addSep(xmlList);
@@ -89,12 +92,16 @@ Blockly.DataCategory = function (workspace) {
     Blockly.DataCategory.addLengthOfList(xmlList, firstVariable);
     Blockly.DataCategory.addListContainsItem(xmlList, firstVariable);
     Blockly.DataCategory.addSep(xmlList);
-    Blockly.DataCategory.addListAsArray(xmlList, firstVariable);
-    Blockly.DataCategory.addSetListArray(xmlList, firstVariable);
-    Blockly.DataCategory.addSep(xmlList);
+    if (!vanilla) {
+      Blockly.DataCategory.addListAsArray(xmlList, firstVariable);
+      Blockly.DataCategory.addSetListArray(xmlList, firstVariable);
+      Blockly.DataCategory.addSep(xmlList);
+    }
     Blockly.DataCategory.addShowList(xmlList, firstVariable);
     Blockly.DataCategory.addHideList(xmlList, firstVariable);
   }
+
+  if (vanilla) return xmlList;
 
   // Now add table variables to the flyout
   Blockly.DataCategory.addCreateButton(xmlList, workspace, "TABLE");
@@ -131,6 +138,21 @@ Blockly.DataCategory = function (workspace) {
   }
 
   return xmlList;
+};
+
+/**
+ * Whether to only show blocks that exist in vanilla Scratch.
+ * @type {boolean}
+ */
+Blockly.DataCategory.vanillaPalette = false;
+
+/**
+ * Get the shadow type for a list index input.
+ * @param {string} dropdownType Shadow type used when not in vanilla mode.
+ * @return {string} the shadow type to use
+ */
+Blockly.DataCategory.indexShadowType_ = function (dropdownType) {
+  return Blockly.DataCategory.vanillaPalette ? "math_integer" : dropdownType;
 };
 
 /**
@@ -293,25 +315,27 @@ Blockly.DataCategory.addDeleteOfList = function (xmlList, variable) {
     variable,
     "data_deleteoflist",
     "LIST",
-    [["INDEX", "data_listindex", 1]]
+    [["INDEX", Blockly.DataCategory.indexShadowType_("data_listindex"), 1]]
   );
 };
 
 /**
  * Construct and add a data_deleteoflist block to xmlList.
- * Removed from NitroBolt
+ * Only shown with the vanilla palette.
  * @param {!Array.<!Element>} xmlList Array of XML block elements.
  * @param {?Blockly.VariableModel} variable Variable to select in the field.
  */
-/*
-Blockly.DataCategory.addDeleteAllOfList = function(xmlList, variable) {
+Blockly.DataCategory.addDeleteAllOfList = function (xmlList, variable) {
   // <block type="data_deletealloflist">
   //   <field name="LIST" variabletype="list" id="">variablename</field>
   // </block>
-  Blockly.DataCategory.addBlock(xmlList, variable, 'data_deletealloflist',
-      'LIST');
+  Blockly.DataCategory.addBlock(
+    xmlList,
+    variable,
+    "data_deletealloflist",
+    "LIST"
+  );
 };
-*/
 
 /**
  * Construct and add a data_insertatlist block to xmlList.
@@ -338,7 +362,7 @@ Blockly.DataCategory.addInsertAtList = function (xmlList, variable) {
     "data_insertatlist",
     "LIST",
     [
-      ["INDEX", "data_listindexrandom", 1],
+      ["INDEX", Blockly.DataCategory.indexShadowType_("data_listindexrandom"), 1],
       ["ITEM", "text", Blockly.Msg.DEFAULT_LIST_ITEM],
     ]
   );
@@ -369,7 +393,7 @@ Blockly.DataCategory.addReplaceItemOfList = function (xmlList, variable) {
     "data_replaceitemoflist",
     "LIST",
     [
-      ["INDEX", "data_listindexrandom", 1],
+      ["INDEX", Blockly.DataCategory.indexShadowType_("data_listindexrandom"), 1],
       ["ITEM", "text", Blockly.Msg.DEFAULT_LIST_ITEM],
     ]
   );
@@ -390,7 +414,7 @@ Blockly.DataCategory.addItemOfList = function (xmlList, variable) {
   //   </value>
   // </block>
   Blockly.DataCategory.addBlock(xmlList, variable, "data_itemoflist", "LIST", [
-    ["INDEX", "data_listindexrandom", 1],
+    ["INDEX", Blockly.DataCategory.indexShadowType_("data_listindexrandom"), 1],
   ]);
 };
 
