@@ -44,7 +44,7 @@ jobs:
         run: pnpm run translate
 
       - name: Build
-        run: pnpm run build
+        run: pnpm run webpack
 
       - name: Lint
         run: pnpm run test:lint
@@ -135,6 +135,6 @@ jobs:
         uses: actions/deploy-pages@v5
 
   notify:
-    needs: [publish-build, deploy-pages]
+    needs: publish-build
     uses: ./.github/workflows/notify-dependents.yml
     secrets: inherit

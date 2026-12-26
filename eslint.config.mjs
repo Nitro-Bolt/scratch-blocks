@@ -65,6 +65,13 @@ export default [
     },
   },
   {
+    files: ["tests/mocha_setup.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: { mocha: "readonly" },
+    },
+  },
+  {
     files: ["tests/run_tests.mjs"],
     languageOptions: {
       globals: globals.node,

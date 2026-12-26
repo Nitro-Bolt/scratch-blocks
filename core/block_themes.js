@@ -33,7 +33,7 @@ Blockly.BlockSvg.THEME_TRANSFORMS[Blockly.BlockSvg.Themes.HIGH_CONTRAST] = funct
 ) {
   if (num === "primary" || num === "secondary") {
     return goog.color.rgbArrayToHex(
-      goog.color.lighten(goog.color.hexToRgb(hex), 0.3)
+      goog.color.blend([255, 255, 255], goog.color.hexToRgb(hex), 0.3)
     );
   }
   return hex;

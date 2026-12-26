@@ -268,7 +268,7 @@ Blockly.Events.Create.prototype.run = function (forward) {
   let id;
   const workspace = this.getEventWorkspace_();
   if (forward) {
-    const xml = goog.dom.createDom("xml");
+    const xml = Blockly.Xml.createDom_("xml");
     xml.appendChild(this.xml);
     Blockly.Xml.domToWorkspace(xml, workspace);
   } else {
@@ -359,7 +359,7 @@ Blockly.Events.Delete.prototype.run = function (forward) {
       }
     }
   } else {
-    const xml = goog.dom.createDom("xml");
+    const xml = Blockly.Xml.createDom_("xml");
     xml.appendChild(this.oldXml);
     Blockly.Xml.domToWorkspace(xml, workspace);
   }

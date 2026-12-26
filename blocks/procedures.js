@@ -77,7 +77,7 @@ Blockly.ScratchBlocks.ProcedureUtils.parseReturnMutation = function (
  * @this Blockly.Block
  */
 Blockly.ScratchBlocks.ProcedureUtils.callerMutationToDom = function () {
-  const container = document.createElement("mutation");
+  const container = Blockly.Xml.createDom_("mutation");
   container.setAttribute("proccode", this.procCode_);
   container.setAttribute("argumentids", JSON.stringify(this.argumentIds_));
   container.setAttribute(
@@ -142,7 +142,7 @@ Blockly.ScratchBlocks.ProcedureUtils.callerDomToMutation = function (
 Blockly.ScratchBlocks.ProcedureUtils.definitionMutationToDom = function (
   opt_generateShadows
 ) {
-  const container = document.createElement("mutation");
+  const container = Blockly.Xml.createDom_("mutation");
 
   if (opt_generateShadows) {
     container.setAttribute("generateshadows", true);
@@ -1772,7 +1772,7 @@ Blockly.Blocks["procedures_declaration"] = {
 /** @this Blockly.Block */
 function argumentReporterMutationToDom() {
   if (!this.rendered || this.isShadow_) {
-    return document.createElement("mutation"); // Don't save the colour if we are a shadow.
+    return Blockly.Xml.createDom_("mutation"); // Don't save the colour if we are a shadow.
   }
   return Blockly.ColourMutation.mutationToDom.call(this, Blockly.Colours.more);
 }

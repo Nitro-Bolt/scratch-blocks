@@ -37,6 +37,11 @@ import "../closure-library/closure/goog/dom/dom.js";
 
 Blockly.Xml = Blockly.Xml || {};
 
+Blockly.Xml.document_ = document.implementation.createHTMLDocument("");
+Blockly.Xml.createDom_ = function (...args) {
+  return goog.dom.createDom_(Blockly.Xml.document_, args);
+};
+
 /**
  * Encode a block tree as XML.
  * @param {!Blockly.Workspace} workspace The workspace containing blocks.
@@ -45,7 +50,7 @@ Blockly.Xml = Blockly.Xml || {};
  */
 Blockly.Xml.workspaceToDom = function (workspace, opt_noId) {
   let comment, block;
-  const xml = goog.dom.createDom("xml");
+  const xml = Blockly.Xml.createDom_("xml");
   xml.appendChild(Blockly.Xml.variablesToDom(workspace.getAllVariables()));
   workspace.getGroups().forEach(function (group) {
     xml.appendChild(group.toXml());
@@ -71,9 +76,9 @@ Blockly.Xml.workspaceToDom = function (workspace, opt_noId) {
  */
 Blockly.Xml.variablesToDom = function (variableList) {
   let variable;
-  const variables = goog.dom.createDom("variables");
+  const variables = Blockly.Xml.createDom_("variables");
   for (let i = 0; (variable = variableList[i]); i++) {
-    const element = goog.dom.createDom("variable", null, variable.name);
+    const element = Blockly.Xml.createDom_("variable", null, variable.name);
     element.setAttribute("type", variable.type);
     element.setAttribute("id", variable.getId());
     element.setAttribute("islocal", variable.isLocal);
@@ -122,7 +127,7 @@ Blockly.Xml.fieldToDomVariable_ = function (field) {
   // creation event.
   if (id == null) {
     if (field.allowEmpty_) {
-      const emptyContainer = goog.dom.createDom("field", null, "");
+      const emptyContainer = Blockly.Xml.createDom_("field", null, "");
       emptyContainer.setAttribute("name", field.name);
       emptyContainer.setAttribute("allowEmpty", "true");
       return emptyContainer;
@@ -139,7 +144,7 @@ Blockly.Xml.fieldToDomVariable_ = function (field) {
   if (!variable) {
     throw Error("Tried to serialize a variable field with no variable.");
   }
-  const container = goog.dom.createDom("field", null, variable.name);
+  const container = Blockly.Xml.createDom_("field", null, variable.name);
   container.setAttribute("name", field.name);
   container.setAttribute("id", variable.getId());
   container.setAttribute("variabletype", variable.type);
@@ -159,7 +164,7 @@ Blockly.Xml.fieldToDom_ = function (field) {
     if (field.referencesVariables()) {
       return Blockly.Xml.fieldToDomVariable_(field);
     } else {
-      const container = goog.dom.createDom("field", null, field.getValue());
+      const container = Blockly.Xml.createDom_("field", null, field.getValue());
       container.setAttribute("name", field.name);
       return container;
     }
@@ -199,7 +204,7 @@ Blockly.Xml.allFieldsToDom_ = function (block, element) {
  */
 Blockly.Xml.blockToDom = function (block, opt_noId) {
   let input, container, shadow;
-  const element = goog.dom.createDom(block.isShadow() ? "shadow" : "block");
+  const element = Blockly.Xml.createDom_(block.isShadow() ? "shadow" : "block");
   element.setAttribute("type", block.type);
   // Carry the preferred monitor presentation with block creation events. This lets
   // the VM treat core and extension blocks uniformly without maintaining opcode lists.
@@ -223,7 +228,7 @@ Blockly.Xml.blockToDom = function (block, opt_noId) {
   Blockly.Xml.scratchCommentToDom_(block, element);
 
   if (block.data) {
-    const dataElement = goog.dom.createDom("data", null, block.data);
+    const dataElement = Blockly.Xml.createDom_("data", null, block.data);
     element.appendChild(dataElement);
   }
 
@@ -234,9 +239,9 @@ Blockly.Xml.blockToDom = function (block, opt_noId) {
     } else {
       const childBlock = input.connection.targetBlock();
       if (input.type == Blockly.INPUT_VALUE) {
-        container = goog.dom.createDom("value");
+        container = Blockly.Xml.createDom_("value");
       } else if (input.type == Blockly.NEXT_STATEMENT) {
-        container = goog.dom.createDom("statement");
+        container = Blockly.Xml.createDom_("statement");
       }
       shadow = input.connection.getShadowDom();
       if (shadow && (!childBlock || !childBlock.isShadow())) {
@@ -280,7 +285,7 @@ Blockly.Xml.blockToDom = function (block, opt_noId) {
 
   const nextBlock = block.getNextBlock();
   if (nextBlock) {
-    container = goog.dom.createDom(
+    container = Blockly.Xml.createDom_(
       "next",
       null,
       Blockly.Xml.blockToDom(nextBlock, opt_noId)
@@ -306,7 +311,7 @@ Blockly.Xml.blockToDom = function (block, opt_noId) {
 Blockly.Xml.scratchCommentToDom_ = function (block, element) {
   const commentText = block.getCommentText();
   if (commentText) {
-    const commentElement = goog.dom.createDom("comment", null, commentText);
+    const commentElement = Blockly.Xml.createDom_("comment", null, commentText);
     if (typeof block.comment == "object") {
       commentElement.setAttribute("id", block.comment.id);
       commentElement.setAttribute("pinned", block.comment.isVisible());

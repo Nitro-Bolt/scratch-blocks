@@ -24,7 +24,6 @@
  */
 "use strict";
 
-import goog from "../closure-library/closure/goog/base.js";
 import Blockly from "./blockly_namespace.js";
 
 /**
@@ -304,7 +303,7 @@ Blockly.Group.prototype.setState_ = function (state) {
  * @return {!Element} XML representation.
  */
 Blockly.Group.prototype.toXml = function () {
-  const xml = goog.dom.createDom("group");
+  const xml = Blockly.Xml.createDom_("group");
   const state = this.toJSON();
   Object.keys(state).forEach(function (key) {
     if (state[key] === null) return;

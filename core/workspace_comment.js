@@ -366,7 +366,7 @@ Blockly.WorkspaceComment.prototype.getLabelText = function () {
  * @package
  */
 Blockly.WorkspaceComment.prototype.toXml = function (opt_noId) {
-  const commentElement = goog.dom.createDom("comment");
+  const commentElement = Blockly.Xml.createDom_("comment");
   if (!opt_noId) {
     commentElement.setAttribute("id", this.id);
   }

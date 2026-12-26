@@ -24,7 +24,7 @@ Blockly.ColourMutation = cm;
  */
 Blockly.ColourMutation.mutationToDom = function (cols) {
   /** @const {Node} */
-  const mutation = document.createElement("mutation");
+  const mutation = Blockly.Xml.createDom_("mutation");
   if (this.colour_ !== cols.primary && this.colour_) {
     mutation.setAttribute(cm.PRIMARY, this.colour_);
   }

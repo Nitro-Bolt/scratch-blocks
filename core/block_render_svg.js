@@ -707,7 +707,7 @@ Blockly.BlockSvg.prototype.updateColour = function () {
   }
   if (this.isGlowingBlock_) {
     fillColour = goog.color.rgbArrayToHex(
-      goog.color.lighten(goog.color.hexToRgb(this.getColour()), 0.4)
+      goog.color.blend([255, 255, 255], goog.color.hexToRgb(this.getColour()), 0.4)
     );
   }
 
